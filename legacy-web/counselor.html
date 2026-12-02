@@ -429,7 +429,7 @@
       <div style="background:#F0F7EC;border:1px solid #C8DCC0;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#5A6B52;line-height:1.8">
         <p style="font-weight:600;margin-bottom:6px;color:#3D4D35">📋 信息填写说明</p>
         <p>您填写的所有信息将仅用于<strong>来访者匹配推荐</strong>和<strong>联络对接</strong>，系统严格保密，不会出售或用于其他商业用途。</p>
-        <p style="margin-top:8px">请<strong>至少公开一种联络方式</strong>（微信/手机/邮箱），让匹配成功的来访者可以主动联动到您。</p>
+        <p style="margin-top:8px">请<strong>至少公开一种联络方式</strong>（微信/手机/邮箱），让匹配成功的来访者可以主动联系到您。</p>
       </div>
 
       <div class="form-row">
@@ -618,14 +618,14 @@
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="游戏治疗"><div class="opt-label">游戏治疗</div><div class="opt-desc">儿童青少年游戏咨询</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="表达性艺术治疗"><div class="opt-label">表达性艺术</div><div class="opt-desc">沙盘/舞动/绘画/音乐/戏剧</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="催眠治疗"><div class="opt-label">催眠治疗</div><div class="opt-desc">临床催眠/艾瑞克森催眠</div></div>
-          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="正念"><div class="opt-label">正念</div><div class="opt-desc">MBSR/MBCT正念减压</div></div>
+          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="正念"><div class="opt-label">正念</div><div class="opt-desc">MBSR 正念减压 / MBCT 正念认知疗法</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="躯体治疗"><div class="opt-label">躯体治疗</div><div class="opt-desc">身体觉察与身心整合</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="短程焦点"><div class="opt-label">短程焦点</div><div class="opt-desc">SFBT焦点解决</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="荣格分析"><div class="opt-label">荣格分析</div><div class="opt-desc">分析心理学/原型理论</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="自体心理学"><div class="opt-label">自体心理学</div><div class="opt-desc">科胡特自体客体理论</div></div>
-          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="人际精神分析"><div class="opt-label">人际精神分析</div><div class="opt-desc">IPT/ Sullivan人际关系</div></div>
-          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="意义疗法"><div class="opt-label">意义疗法</div><div class="opt-desc">Frankl Logotherapy</div></div>
-          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="积极心理取向"><div class="opt-label">积极心理取向</div><div class="opt-desc">Peseschkian平衡模型</div></div>
+          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="人际精神分析"><div class="opt-label">人际精神分析</div><div class="opt-desc">IPT 人际心理治疗 / 沙利文人际关系</div></div>
+          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="意义疗法"><div class="opt-label">意义疗法</div><div class="opt-desc">弗兰克尔意义疗法（Logotherapy）</div></div>
+          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="积极心理取向"><div class="opt-label">积极心理取向</div><div class="opt-desc">佩塞施基安平衡模型</div></div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
           <input type="text" id="c_approach_other" placeholder="其他取向，如：矫正治疗、跨文化咨询、团体治疗…" style="flex:1;font-size:14px;padding:10px 12px" autocomplete="off">
@@ -1166,12 +1166,15 @@
             <div class="pe-field"><label>城市</label><input type="text" id="pe_city" placeholder="如：上海"></div>
           </div>
           <div class="pe-row">
-            <div class="pe-field"><label>主资质 *</label><select id="pe_credential"><option value="">请选择</option><option value="三级">心理咨询师（三级）</option><option value="二级">心理咨询师（二级）</option><option value="心理治疗师">心理治疗师</option><option value="社会工作师（初级）">社会工作师（初级·助理社工师）</option><option value="社会工作师（中级）">社会工作师（中级·社工师）</option><option value="社会工作师（高级）">社会工作师（高级·高级社工师）</option><option value="精神科医生">精神科医生</option><option value="督导师">督导师</option></select></div>
-            <div class="pe-field"><label>从业年限</label><select id="pe_years"><option value="">请选择</option><option value="0-1">0-1年</option><option value="1-3">1-3年</option><option value="3-5">3-5年</option><option value="5-10">5-10年</option><option value="10-15">10-15年</option><option value="15+">15年以上</option></select></div>
+            <div class="pe-field"><label>主资质 *</label><select id="pe_credential"><option value="">请选择</option><option value="三级">心理咨询师（三级）</option><option value="二级">心理咨询师（二级）</option><option value="心理治疗师">心理治疗师</option><option value="社会工作师（初级）">社会工作师（初级·助理社工师）</option><option value="社会工作师（中级）">社会工作师（中级·社工师）</option><option value="社会工作师（高级）">社会工作师（高级·高级社工师）</option><option value="精神科医生">精神科医生</option><option value="注册心理师">注册心理师</option><option value="其他">其他</option></select></div>
+            <div class="pe-field"><label>从业年限（年）</label><input type="number" id="pe_years" min="0" max="50" placeholder="如：8" inputmode="numeric"></div>
             <div class="pe-field"><label>最高学历</label><select id="pe_education"><option value="">请选择</option><option value="专科">专科</option><option value="本科">本科</option><option value="研究生">研究生</option><option value="博士">博士</option></select></div>
           </div>
           <div class="pe-row">
             <div class="pe-field"><label>注册编号 / 执业证号</label><input type="text" id="pe_license" placeholder="选填"></div>
+            <div class="pe-field"><label>督导师资质</label><select id="pe_supervisor_level"><option value="">我不是督导师</option><option value="注册督导师">注册督导师（中国心理学会）</option><option value="其他督导师">其他督导师资质</option></select></div>
+          </div>
+          <div class="pe-row">
             <div class="pe-field"><label>督导师证书编号</label><input type="text" id="pe_supervisor_cert" placeholder="选填"></div>
           </div>
           <div class="pe-row">
@@ -1264,7 +1267,7 @@
         <div class="pe-section">
           <div class="pe-section-title">费用与预约设置</div>
           <div class="pe-row">
-            <div class="pe-field"><label>单次时长</label><select id="pe_duration"><option value="50分钟">50分钟</option><option value="60分钟">60分钟</option><option value="90分钟">90分钟</option><option value="其他">其他</option></select></div>
+            <div class="pe-field"><label>单次时长</label><select id="pe_duration" onchange="togglePeDurationOther()"><option value="50分钟">50分钟</option><option value="60分钟">60分钟</option><option value="90分钟">90分钟</option><option value="其他">其他</option></select><input type="text" id="pe_duration_other" placeholder="请填写具体时长，如：45分钟" style="display:none;margin-top:6px;width:100%;padding:7px 10px;border:1px solid #D8D2C8;border-radius:6px;font-size:13px" autocomplete="off"></div>
             <div class="pe-field"><label>单次费用（元）</label><input type="number" id="pe_fee_min" placeholder="如：500" min="0" step="50"></div>
             <div class="pe-field"><label>收费档位</label><select id="pe_fee_level"><option value="">请选择</option><option value="low">平价 ≤300元/次</option><option value="mid">中等 300-600元/次</option><option value="high">偏高 600-1000元/次</option><option value="premium">高端 1000元/次以上</option></select></div>
           </div>
@@ -1479,6 +1482,13 @@ function toggleDurationOther() {
   var row = document.getElementById('duration_other_row');
   row.style.display = (sel.value === '其他') ? 'block' : 'none';
   if (sel.value !== '其他') document.getElementById('c_duration_other').value = '';
+}
+
+function togglePeDurationOther() {
+  var sel = document.getElementById('pe_duration');
+  var input = document.getElementById('pe_duration_other');
+  input.style.display = (sel.value === '其他') ? 'block' : 'none';
+  if (sel.value !== '其他') input.value = '';
 }
 
 // --- "其他" 自定义标签管理 ---
@@ -2963,7 +2973,7 @@ function renderReferralAdvice(a, advice) {
   }).join('');
 }
 
-function renderAssessmentDetail(a) {
+function renderAssessmentDetail(a, isPending) {
   var issueMap = {
     emotion:'情绪困扰', relationship:'关系困境', trauma:'创伤经历', growth:'自我成长',
     adolescent:'青少年问题', marriage:'婚姻/伴侣', personality:'人格成长/发展性议题',
@@ -3003,75 +3013,85 @@ function renderAssessmentDetail(a) {
   var html = '';
   html += '<div class="detail-section"><div class="detail-title">来访者基本信息</div><div class="detail-grid">';
   html += renderDetailItem('姓名', a.match_request_name || a.visitor_name || '匿名');
-  html += renderDetailItem('年龄 / 性别', (a.visitor_age ? a.visitor_age + '岁' : '-') + (a.visitor_gender ? ' / ' + a.visitor_gender : ''));
+  html += renderDetailItem('年龄 / 性别', (isPending ? (a.visitor_age_range || '-') : (a.visitor_age ? a.visitor_age + '岁' : '-')) + (a.visitor_gender ? ' / ' + a.visitor_gender : ''));
   html += renderDetailItem('填写身份', a.filled_by === 'parent' ? '家长 / 监护人代填' : '本人填写');
   html += renderDetailItem('职业身份', a.visitor_occupation);
   html += renderDetailItem('所在城市', a.visitor_city);
   html += renderDetailItem('是否咨询过', a.prev_counseling);
   html += renderDetailItem('困扰时长', a.duration);
-  html += renderDetailItem('咨询方式', arrVal(a.preferred_formats).join('、') || '-');
-  html += renderDetailItem('经济承受', mapVal(a.budget, {low:'300元/次以内', mid:'300-600元/次', high:'600-1000元/次', premium:'1000元/次以上', welfare:'希望寻求公益价格咨询'}));
-  html += '</div></div>';
-
-  html += '<div class="detail-section"><div class="detail-title">咨询偏好</div><div class="detail-grid">';
-  html += renderDetailItem('咨询师性别偏好', mapVal(a.gender_pref, prefMap.gender));
-  html += renderDetailItem('咨询师年龄偏好', mapVal(a.age_pref, prefMap.age));
-  html += renderDetailItem('性取向友善需求', mapVal(a.orientation_pref, prefMap.orientation));
-  html += renderDetailItem('沟通风格', mapVal(a.comm_style, prefMap.comm));
-  html += '</div></div>';
-
-  var cnipParts = [];
-  Object.keys(cnipMap).forEach(function(k) {
-    if (a[k]) cnipParts.push(cnipMap[k].label + '：' + mapVal(a[k], cnipMap[k].values));
-  });
-  html += '<div class="detail-section"><div class="detail-title">C-NIP 咨询风格偏好</div><div class="detail-chips">';
-  html += cnipParts.length ? cnipParts.map(function(v) { return '<span class="detail-chip">' + esc(v) + '</span>'; }).join('') : '<span class="detail-chip">未填写</span>';
-  html += '</div></div>';
-
-  // 支持来源 · AI 倾诉情况（选填 · 不计入评估总分）
-  var aiFreqMap = {none:'没用过 / 不会想到找 AI', rare:'很少，偶尔试过', sometimes:'有时，主要仍找身边人', often:'经常，先想到 AI', mostly:'几乎每次，很少跟真人讲'};
-  var aiReplaceMap = {same:'仍会跟身边人说', less:'说得比以前少', replaced:'基本不跟人说了', never:'本来就不怎么跟人讲'};
-  var aiGainMap = {always:'随时都在，不用等', nojudge:'不用担心被评判', clarify:'帮我把事情理顺', noburden:'不用顾及对方的感受', nospill:'说完不会有后续负担'};
-  var aiParts = [];
-  if (a.ai_talk_freq) aiParts.push('会跟 AI 说吗：' + (aiFreqMap[a.ai_talk_freq] || a.ai_talk_freq));
-  if (a.ai_talk_replace) aiParts.push('还会跟身边人说吗：' + (aiReplaceMap[a.ai_talk_replace] || a.ai_talk_replace));
-  var aiGains = arrVal(a.ai_talk_gain);
-  if (aiGains.length) aiParts.push('AI 最帮到你的地方：' + aiGains.map(function(g) { return aiGainMap[g] || g; }).join('、'));
-  var aiHint = '';
-  if (a.ai_talk_freq === 'mostly' && a.ai_talk_replace === 'replaced') {
-    aiHint = '这位来访者目前主要用 AI 倾诉，现实中基本不再与人谈论感受。首次会谈建议先从「跟人说话是什么感觉」入手，不急着处理议题本身。';
-  } else if (a.ai_talk_freq === 'often' || a.ai_talk_freq === 'mostly') {
-    aiHint = '这位来访者习惯先找 AI 倾诉。可以把「AI 能给的、和咨询能给的有什么不同」作为建立关系的切入点。';
-  } else if (aiGains.indexOf('nojudge') >= 0) {
-    aiHint = '这位来访者在 AI 那里最看重「不被评判」。前期请多给接纳与正常化，少做评价与纠正。';
-  } else if (aiGains.indexOf('clarify') >= 0) {
-    aiHint = '这位来访者看重 AI 帮他「把事情理顺」，适合结构化的工作方式（一起梳理脉络、列清单）。';
+  if (!isPending) {
+    html += renderDetailItem('咨询方式', arrVal(a.preferred_formats).join('、') || '-');
+    html += renderDetailItem('经济承受', mapVal(a.budget, {low:'300元/次以内', mid:'300-600元/次', high:'600-1000元/次', premium:'1000元/次以上', welfare:'希望寻求公益价格咨询'}));
   }
-  html += '<div class="detail-section"><div class="detail-title">💬 支持来源 · AI 倾诉情况</div>';
-  html += '<div class="detail-chips" style="margin-bottom:8px">' + (aiParts.length ? aiParts.map(function(v) { return '<span class="detail-chip">' + esc(v) + '</span>'; }).join('') : '<span class="detail-chip">未填写</span>') + '</div>';
-  if (aiHint) html += '<div style="font-size:12px;color:#8A5A2B;line-height:1.8;background:#FFF8E8;border:1px solid #E8C4B8;border-radius:8px;padding:10px 12px">💡 ' + esc(aiHint) + '</div>';
-  html += '<div style="font-size:11px;color:#A09889;line-height:1.7;margin-top:6px">以上为来访者自述，不计入评估分数，仅供首次会谈定向参考。</div>';
-  html += '</div>';
+  html += '</div></div>';
+
+  if (!isPending) {
+    html += '<div class="detail-section"><div class="detail-title">咨询偏好</div><div class="detail-grid">';
+    html += renderDetailItem('咨询师性别偏好', mapVal(a.gender_pref, prefMap.gender));
+    html += renderDetailItem('咨询师年龄偏好', mapVal(a.age_pref, prefMap.age));
+    html += renderDetailItem('性取向友善需求', mapVal(a.orientation_pref, prefMap.orientation));
+    html += renderDetailItem('沟通风格', mapVal(a.comm_style, prefMap.comm));
+    html += '</div></div>';
+
+    var cnipParts = [];
+    Object.keys(cnipMap).forEach(function(k) {
+      if (a[k]) cnipParts.push(cnipMap[k].label + '：' + mapVal(a[k], cnipMap[k].values));
+    });
+    html += '<div class="detail-section"><div class="detail-title">C-NIP 咨询风格偏好</div><div class="detail-chips">';
+    html += cnipParts.length ? cnipParts.map(function(v) { return '<span class="detail-chip">' + esc(v) + '</span>'; }).join('') : '<span class="detail-chip">未填写</span>';
+    html += '</div></div>';
+
+    // 支持来源 · AI 倾诉情况（选填 · 不计入评估总分）
+    var aiFreqMap = {none:'没用过 / 不会想到找 AI', rare:'很少，偶尔试过', sometimes:'有时，主要仍找身边人', often:'经常，先想到 AI', mostly:'几乎每次，很少跟真人讲'};
+    var aiReplaceMap = {same:'仍会跟身边人说', less:'说得比以前少', replaced:'基本不跟人说了', never:'本来就不怎么跟人讲'};
+    var aiGainMap = {always:'随时都在，不用等', nojudge:'不用担心被评判', clarify:'帮我把事情理顺', noburden:'不用顾及对方的感受', nospill:'说完不会有后续负担'};
+    var aiParts = [];
+    if (a.ai_talk_freq) aiParts.push('会跟 AI 说吗：' + (aiFreqMap[a.ai_talk_freq] || a.ai_talk_freq));
+    if (a.ai_talk_replace) aiParts.push('还会跟身边人说吗：' + (aiReplaceMap[a.ai_talk_replace] || a.ai_talk_replace));
+    var aiGains = arrVal(a.ai_talk_gain);
+    if (aiGains.length) aiParts.push('AI 最帮到你的地方：' + aiGains.map(function(g) { return aiGainMap[g] || g; }).join('、'));
+    var aiHint = '';
+    if (a.ai_talk_freq === 'mostly' && a.ai_talk_replace === 'replaced') {
+      aiHint = '这位来访者目前主要用 AI 倾诉，现实中基本不再与人谈论感受。首次会谈建议先从「跟人说话是什么感觉」入手，不急着处理议题本身。';
+    } else if (a.ai_talk_freq === 'often' || a.ai_talk_freq === 'mostly') {
+      aiHint = '这位来访者习惯先找 AI 倾诉。可以把「AI 能给的、和咨询能给的有什么不同」作为建立关系的切入点。';
+    } else if (aiGains.indexOf('nojudge') >= 0) {
+      aiHint = '这位来访者在 AI 那里最看重「不被评判」。前期请多给接纳与正常化，少做评价与纠正。';
+    } else if (aiGains.indexOf('clarify') >= 0) {
+      aiHint = '这位来访者看重 AI 帮他「把事情理顺」，适合结构化的工作方式（一起梳理脉络、列清单）。';
+    }
+    html += '<div class="detail-section"><div class="detail-title">💬 支持来源 · AI 倾诉情况</div>';
+    html += '<div class="detail-chips" style="margin-bottom:8px">' + (aiParts.length ? aiParts.map(function(v) { return '<span class="detail-chip">' + esc(v) + '</span>'; }).join('') : '<span class="detail-chip">未填写</span>') + '</div>';
+    if (aiHint) html += '<div style="font-size:12px;color:#8A5A2B;line-height:1.8;background:#FFF8E8;border:1px solid #E8C4B8;border-radius:8px;padding:10px 12px">💡 ' + esc(aiHint) + '</div>';
+    html += '<div style="font-size:11px;color:#A09889;line-height:1.7;margin-top:6px">以上为来访者自述，不计入评估分数，仅供首次会谈定向参考。</div>';
+    html += '</div>';
+  }
 
   html += '<div class="detail-section"><div class="detail-title">主诉与预期</div>';
   html += '<div class="detail-chips" style="margin-bottom:8px">' + renderDetailChips(a.issues, issueMap) + '</div>';
-  html += '<div class="detail-chips" style="margin-bottom:8px">' + renderDetailChips(a.expects, expectMap, 'warn') + '</div>';
+  if (!isPending) {
+    html += '<div class="detail-chips" style="margin-bottom:8px">' + renderDetailChips(a.expects, expectMap, 'warn') + '</div>';
+  }
   html += '<div class="detail-text">' + esc(a.description || '未填写详细描述') + '</div>';
   html += '</div>';
 
-  html += '<div class="detail-section"><div class="detail-title">症状程度评分</div><div class="req-scores">';
-  [
-    ['情绪低落', a.score_mood], ['焦虑紧张', a.score_anxiety], ['睡眠困难', a.score_sleep],
-    ['功能受损', a.score_function], ['人际紧张', a.score_relation]
-  ].forEach(function(d) {
-    var val = parseInt(d[1]) || 0;
-    var color = val >= 4 ? '#C4654A' : val >= 2 ? '#B8860B' : '#5C7A52';
-    html += '<div class="req-score-item"><span class="req-score-label">' + d[0] + '</span>' +
-      '<div class="req-score-bar"><div class="req-score-fill" style="width:' + (val / 5 * 100) + '%;background:' + color + '"></div></div>' +
-      '<span class="req-score-val" style="color:' + color + '">' + val + '/5</span></div>';
-  });
-  html += '</div><div class="detail-grid" style="margin-top:8px">';
-  html += renderDetailItem('总分', (a.total_score || 0) + '/25');
+  if (!isPending) {
+    html += '<div class="detail-section"><div class="detail-title">症状程度评分</div><div class="req-scores">';
+    [
+      ['情绪低落', a.score_mood], ['焦虑紧张', a.score_anxiety], ['睡眠困难', a.score_sleep],
+      ['功能受损', a.score_function], ['人际紧张', a.score_relation]
+    ].forEach(function(d) {
+      var val = parseInt(d[1]) || 0;
+      var color = val >= 4 ? '#C4654A' : val >= 2 ? '#B8860B' : '#5C7A52';
+      html += '<div class="req-score-item"><span class="req-score-label">' + d[0] + '</span>' +
+        '<div class="req-score-bar"><div class="req-score-fill" style="width:' + (val / 5 * 100) + '%;background:' + color + '"></div></div>' +
+        '<span class="req-score-val" style="color:' + color + '">' + val + '/5</span></div>';
+    });
+    html += '</div><div class="detail-grid" style="margin-top:8px">';
+    html += renderDetailItem('总分', (a.total_score || 0) + '/25');
+  } else {
+    html += '<div class="detail-section"><div class="detail-title">程度与安全</div><div class="detail-grid">';
+  }
   html += renderDetailItem('程度', a.severity || '-');
   html += renderDetailItemClass('危机安全筛查', cInfo.label + ' · ' + cInfo.summary, cInfo.detailClass);
   html += '</div></div>';
@@ -3080,10 +3100,12 @@ function renderAssessmentDetail(a) {
   html += renderDetailChips(a.specials, specialMap, arrVal(a.specials).length ? 'danger' : '');
   html += '</div></div>';
 
-  var advice = buildReferralAdvice(a);
-  html += '<div class="detail-section"><div class="detail-title">转介匹配建议</div>';
-  html += renderReferralAdvice(a, advice);
-  html += '</div>';
+  if (!isPending) {
+    var advice = buildReferralAdvice(a);
+    html += '<div class="detail-section"><div class="detail-title">转介匹配建议</div>';
+    html += renderReferralAdvice(a, advice);
+    html += '</div>';
+  }
 
   return html;
 }
@@ -3214,7 +3236,7 @@ function loadPanelRequests() {
 
       // 简要摘要行（非 pending 也显示）
       html += '<div class="req-meta" style="margin-top:2px">';
-      html += '📞 ' + esc(a.match_request_contact || '-') + ' · ';
+      if (!isPending) html += '📞 ' + esc(a.match_request_contact || '-') + ' · ';
       if (!isPending && a.total_score != null) html += '📊 总分 ' + a.total_score + '/25 · ';
       html += '🏷 ' + (a.severity || a.severityStandard || '-');
       if (a.duration) html += ' · ⏱ ' + esc(a.duration);
@@ -3270,7 +3292,7 @@ function loadPanelRequests() {
       html += '<div class="req-actions">';
       html += '<button class="req-btn req-btn-outline" id="assessment-detail-btn-' + a.id + '" onclick="toggleAssessmentDetail(\'' + a.id + '\')">查看详情</button>';
       html += '<button class="req-btn req-btn-blue" onclick="openFourAssessment(\'' + a.id + '\')">进入四评工作台</button>';
-      html += '<button class="req-btn req-btn-outline" onclick="copyContact(\'' + esc(a.match_request_contact || '') + '\')">📋 复制联系方式</button>';
+      if (!isPending) html += '<button class="req-btn req-btn-outline" onclick="copyContact(\'' + esc(a.match_request_contact || '') + '\')">📋 复制联系方式</button>';
       // 审批按钮（仅 pending 状态）
       if (status === 'visitor_confirmed') {
         html += '<button class="req-btn req-btn-approve" onclick="approveMatchApplication(\'' + a.id + '\')">✅ 确认预约与匹配</button>';
@@ -3282,7 +3304,7 @@ function loadPanelRequests() {
         html += '<button class="req-btn req-btn-outline" onclick="markContacted(\'' + a.id + '\')">📞 标记已联系</button>';
       }
       html += '</div>';
-      html += '<div class="assessment-detail" id="assessment-detail-' + a.id + '">' + renderAssessmentDetail(a) + '</div>';
+      html += '<div class="assessment-detail" id="assessment-detail-' + a.id + '">' + renderAssessmentDetail(a, isPending) + '</div>';
       html += '</div>';
     });
     content.innerHTML = html;
@@ -3384,10 +3406,10 @@ var PE_OPTIONS = {
   session_formats: ['线下面询','视频咨询','语音咨询','文字咨询'],
   cnip_styles: ['structured','balanced','open'],
   cnip_emotion: ['emotional','balanced','rational'],
-  cnip_time: ['past','present','future'],
-  cnip_stance: ['warm','neutral','challenging'],
-  cnip_homework: ['regular','occasional','none'],
-  cnip_relational: ['discuss','optional','task-focused']
+  cnip_time: ['past','balanced','present'],
+  cnip_stance: ['warm','balanced','direct'],
+  cnip_homework: ['yes','neutral','no'],
+  cnip_relational: ['discuss','neutral','skip']
 };
 var PE_LABELS = {
   approaches: {'CBT':'认知行为','ACT':'接纳承诺','DBT':'辩证行为','EMDR':'眼动脱敏','精神动力学':'精神动力学','人本主义':'人本主义','存在主义治疗':'存在主义','格式塔':'格式塔','家庭治疗':'家庭治疗','EFT':'EFT情绪聚焦','叙事治疗':'叙事治疗','婚姻伴侣治疗':'婚姻伴侣','游戏治疗':'游戏治疗','表达性艺术治疗':'表达艺术','催眠治疗':'催眠治疗','正念':'正念','躯体治疗':'躯体治疗','短程焦点':'短程焦点','荣格分析':'荣格分析','自体心理学':'自体心理学','人际精神分析':'人际精神分析','意义疗法':'意义疗法','积极心理取向':'积极心理取向'},
@@ -3402,12 +3424,12 @@ var PE_LABELS = {
   gender_identity_friendly: {'顺性别':'顺性别','跨性别':'跨性别','非二元性别':'非二元','性别酷儿':'性别酷儿','性别流动':'性别流动','其他':'其他'},
   comm_styles: {'listening':'倾听型','guided':'引导型','leading':'带动型','collaborative':'对话型','directive':'指导型'},
   session_formats: {'线下面询':'线下面询','视频咨询':'视频咨询','语音咨询':'语音咨询','文字咨询':'文字咨询'},
-  cnip_styles: {'structured':'结构化','balanced':'适中','open':'开放式'},
-  cnip_emotion: {'emotional':'情感聚焦','balanced':'适中','rational':'理性分析'},
-  cnip_time: {'past':'关注过去','present':'关注当下','future':'关注未来'},
-  cnip_stance: {'warm':'温暖支持','neutral':'中立客观','challenging':'适度挑战'},
-  cnip_homework: {'regular':'经常布置','occasional':'偶尔布置','none':'不布置'},
-  cnip_relational: {'discuss':'主动讨论','optional':'按需涉及','task-focused':'聚焦任务'}
+  cnip_styles: {'structured':'结构化引导','balanced':'适度引导','open':'开放探索'},
+  cnip_emotion: {'emotional':'深入感受','balanced':'两者兼顾','rational':'聚焦解决'},
+  cnip_time: {'past':'探讨过去','balanced':'两者兼顾','present':'关注当下'},
+  cnip_stance: {'warm':'温和支持','balanced':'两者兼顾','direct':'坦诚直接'},
+  cnip_homework: {'yes':'常布置','neutral':'偶尔','no':'很少布置'},
+  cnip_relational: {'discuss':'经常讨论','neutral':'偶尔涉及','skip':'较少涉及'}
 };
 
 function initChipGroups() {
@@ -3502,6 +3524,7 @@ function loadCounselorProfile() {
       _note.innerHTML = '资质与认证信息（主资质、附加资质、专项认证、执业证号、证书照片、学历学位证书照片、伦理培训证明材料）可随时更新，保存后平台会在 1–2 个工作日内复核；复核期间不影响你现有的匹配与接单。' +
         '<br><span style="color:#7A8B72">上次资质更新：' + String(_cu).replace('T', ' ').slice(0, 16) + '</span>';
     }
+    document.getElementById('pe_supervisor_level').value = d.supervisor_level || '';
     document.getElementById('pe_supervisor_cert').value = d.supervisor_cert || '';
     // 培训资质
     setPeChipValues('extra_credentials', d.extra_credentials);
@@ -3559,6 +3582,8 @@ function loadCounselorProfile() {
     setPeChipValues('cnip_relational', d.cnip_relational);
     // 费用与预约
     document.getElementById('pe_duration').value = (d.session_duration === '50分钟' || d.session_duration === '60分钟' || d.session_duration === '90分钟') ? d.session_duration : (d.session_duration ? '其他' : '50分钟');
+    document.getElementById('pe_duration_other').value = (d.session_duration && d.session_duration !== '50分钟' && d.session_duration !== '60分钟' && d.session_duration !== '90分钟') ? d.session_duration : '';
+    togglePeDurationOther();
     document.getElementById('pe_fee_min').value = d.fee_min || '';
     document.getElementById('pe_fee_level').value = d.fee_budget_level || '';
     document.getElementById('pe_slots').value = d.available_slots || '';
@@ -3603,9 +3628,10 @@ function saveCounselorProfile() {
     gender: document.getElementById('pe_gender').value || null,
     city: document.getElementById('pe_city').value || null,
     credential_level: document.getElementById('pe_credential').value || null,
-    years_experience: document.getElementById('pe_years').value || null,
+    years_experience: parseInt(document.getElementById('pe_years').value) || null,
     education: document.getElementById('pe_education').value || null,
     license_number: document.getElementById('pe_license').value || null,
+    supervisor_level: document.getElementById('pe_supervisor_level').value || null,
     supervisor_cert: document.getElementById('pe_supervisor_cert').value || null,
     extra_credentials: getPeChipValues('extra_credentials'),
     approaches: getPeChipValues('approaches'),
@@ -3632,7 +3658,7 @@ function saveCounselorProfile() {
     cnip_stance: getPeChipValues('cnip_stance'),
     cnip_homework: getPeChipValues('cnip_homework'),
     cnip_relational: getPeChipValues('cnip_relational'),
-    session_duration: document.getElementById('pe_duration').value === '其他' ? (document.getElementById('pe_duration').value) : document.getElementById('pe_duration').value,
+    session_duration: document.getElementById('pe_duration').value === '其他' ? document.getElementById('pe_duration_other').value.trim() : document.getElementById('pe_duration').value,
     fee_min: parseInt(document.getElementById('pe_fee_min').value) || 0,
     fee_budget_level: document.getElementById('pe_fee_level').value || null,
     available_slots: document.getElementById('pe_slots').value || null,

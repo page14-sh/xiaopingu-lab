@@ -297,6 +297,10 @@ var ISSUE_LABEL = {
   workplace:'职场困扰', eating:'进食障碍', addiction:'成瘾行为', grief:'丧亲哀伤',
   sexual:'性心理议题', somatic:'心身困扰', family:'家庭系统'
 };
+function crisisLabel(v){
+  var map = { safe:'无危机风险', passive:'存在消极念头（需关注）', active:'存在自伤/自杀风险', action:'存在自伤/自杀风险' };
+  return map[v] || v;
+}
 function issueText(arr){
   return [].concat(arr||[]).map(function(c){ return ISSUE_LABEL[c] || c; }).join('、');
 }
@@ -327,7 +331,7 @@ document.getElementById('basic').innerHTML = [
   document.getElementById('summary').innerHTML =
     (total!=null ? '<dt>总分</dt><dd><strong>'+esc(total)+'</strong> / 25</dd>' : '') +
     (sev ? '<dt>程度</dt><dd>'+esc(sev)+'</dd>' : '') +
-    (d.crisis_level ? '<dt>安全排查</dt><dd>'+esc(d.crisis_level)+'</dd>' : '');
+    (d.crisis_level ? '<dt>安全排查</dt><dd>'+esc(crisisLabel(d.crisis_level))+'</dd>' : '');
 
   // 匹配状态
   var st = d.match_request_status || '';

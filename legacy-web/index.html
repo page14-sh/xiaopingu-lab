@@ -826,7 +826,7 @@
       <ul>
         <li>您可以随时中止评估，已填写的内容将保存在浏览器本地</li>
         <li>您可以要求查看、修改或删除您的个人数据</li>
-        <li>你可以在匹配后查阅自己的匹配进度和匹配咨询师讯息</li>
+        <li>您可以在匹配后查阅自己的匹配进度和匹配咨询师信息</li>
       </ul>
     </div>
 
@@ -1205,7 +1205,7 @@ async function doCounselorLogin() {
         <div class="form-row"><label>所在城市 <span style="font-size:12px;color:#A09889;font-weight:400">（选填，用于匹配同城咨询师）</span></label><input type="text" id="city" placeholder="例如：浙江省 杭州市、上海市 上海市" autocomplete="off"></div>
       </div>
       <div class="form-row"><label>是否接受过心理健康服务？</label><select id="prev_counseling"><option value="no">否，这是第一次</option><option value="yes_brief">是，接受过简短咨询（4次以内）</option><option value="yes_long">是，接受过系统咨询（12次及以上）</option><option value="psychiatric">是，曾就诊精神科或接受心理治疗</option></select></div>
-      <div class="form-row"><label>经济承受能力 <span style="font-size:12px;color:#A09889;font-weight:400">（选填，帮助匹配收费合适的咨询师）</span></label><select id="budget"><option value="">不介意 / 未考虑</option><option value="low">希望控制在 300元/次 以内</option><option value="mid">可接受 300-600元/次</option><option value="high">可接受 600-1000元/次</option><option value="premium">1000元/次 以上均可</option><option value="welfare">希望寻求公益价格咨询</option></select></div>
+      <div class="form-row"><label>经济承受能力 <span style="font-size:12px;color:#A09889;font-weight:400">（选填，帮助匹配收费合适的咨询师）</span></label><select id="budget"><option value="">不介意 / 未考虑</option><option value="low">希望控制在 300元/次 以内</option><option value="mid">可接受 300–600元/次</option><option value="high">可接受 600–1000元/次</option><option value="premium">1000元/次 以上均可</option><option value="welfare">希望寻求公益价格咨询</option></select></div>
       <div class="form-row"><label>对咨询师的性别偏好 <span style="font-size:12px;color:#A09889;font-weight:400">（选填，不填写则随机匹配）</span></label><select id="gender_pref"><option value="">不限 / 随机匹配</option><option value="male">希望是男性咨询师</option><option value="female">希望是女性咨询师</option><option value="any">咨询师性别不重要</option></select></div>
       <div class="form-grid">
         <div class="form-row"><label>对咨询师的年龄偏好 <span style="font-size:12px;color:#A09889;font-weight:400">（选填）</span></label><select id="age_pref"><option value="">不限</option><option value="older">偏年长（更有经验感）</option><option value="younger">偏年轻（更容易亲近）</option><option value="peer">同龄相仿（更易共情）</option></select></div>
@@ -2087,11 +2087,11 @@ function exportToPDF(){
   html+='h2{font-size:15px;color:#5C7A52;border-bottom:1px solid #E8E4DC;padding-bottom:6px;margin:20px 0 10px}';
   html+'.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}';
   html+'.info-item{display:flex;font-size:12px}.info-label{color:#A09889;min-width:70px;flex-shrink:0}.info-val{color:#3D3831;font-weight:500}';
-  html='.score-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #F0ECE4}';
-  html='.tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;margin:2px;background:#F0F7EC;color:#5C7A52}';
-  html='.tag-coral{background:#FFF0EC;color:#C4654A}.tag-amber{background:#FFF8E1;color:#854F0B}.tag-blue{background:#EBF5FF;color:#378ADD}.tag-purple{background:#F3E8FF;color:#7C3AED}.tag-pink{background:#FCE7F3;color:#DB2777}.tag-teal{background:#E0F2F1;color:#00897B}.tag-gray{background:#F5F5F0;color:#888780}';
-  html='.note{font-size:12px;color:#5F5E5A;padding-left:16px;margin:4px 0}';
-  html='.footer{text-align:center;margin-top:32px;padding-top:16px;border-top:1px solid #E8E4DC;font-size:10px;color:#C5BEB3;line-height:1.6}';
+  html+='.score-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #F0ECE4}';
+  html+='.tag{display:inline-block;padding:3px 10px;border-radius:6px;font-size:11px;margin:2px;background:#F0F7EC;color:#5C7A52}';
+  html+='.tag-coral{background:#FFF0EC;color:#C4654A}.tag-amber{background:#FFF8E1;color:#854F0B}.tag-blue{background:#EBF5FF;color:#378ADD}.tag-purple{background:#F3E8FF;color:#7C3AED}.tag-pink{background:#FCE7F3;color:#DB2777}.tag-teal{background:#E0F2F1;color:#00897B}.tag-gray{background:#F5F5F0;color:#888780}';
+  html+='.note{font-size:12px;color:#5F5E5A;padding-left:16px;margin:4px 0}';
+  html+='.footer{text-align:center;margin-top:32px;padding-top:16px;border-top:1px solid #E8E4DC;font-size:10px;color:#C5BEB3;line-height:1.6}';
   html+='@media print{body{padding:20px 24px}}';
   html+='</style></head><body>';
 
@@ -2181,11 +2181,11 @@ function generateResult() {
   }
   if(!currentViewToken) saveDraft();
   var name=document.getElementById('name').value||'来访者',age=document.getElementById('age').value||'—';
-  var gender=document.getElementById('gender'),genderText=gender.options[gender.selectedIndex].text;
-  var occupation=document.getElementById('occupation'),occText=occupation.value==='other'?document.getElementById('occupation_other').value.trim()||'其他':occupation.options[occupation.selectedIndex].text;
-  var duration=document.getElementById('duration'),durationText=duration.options[duration.selectedIndex].text;
+  var gender=document.getElementById('gender'),genderText=gender.options[gender.selectedIndex].text,genderVal=gender.value;
+  var occupation=document.getElementById('occupation'),occText=occupation.value==='other'?document.getElementById('occupation_other').value.trim()||'其他':occupation.options[occupation.selectedIndex].text,occVal=occupation.value==='other'?'other':occupation.value;
+  var duration=document.getElementById('duration'),durationText=duration.options[duration.selectedIndex].text,durationVal=duration.value;
   var description=document.getElementById('description').value,crisisVal=document.getElementById('crisis_screen').value;
-  var prev=document.getElementById('prev_counseling'),prevText=prev.options[prev.selectedIndex].text;
+  var prev=document.getElementById('prev_counseling'),prevText=prev.options[prev.selectedIndex].text,prevVal=prev.value;
   var budget=document.getElementById('budget'),budgetVal=budget.value,budgetText=budget.options[budget.selectedIndex].text;
   var cityVal=document.getElementById('city').value.trim();
   var filledBy=document.getElementById('filled_by').value; // 'self' or 'parent'
@@ -2224,8 +2224,7 @@ function generateResult() {
   var issueHtml='<div class="tag-row">';
   if(issues.length===0&&otherIssues.length===0){issueHtml+='<span style="color:#888780;font-size:13px">未选择具体议题</span>';}
   else{
-    issues.forEach(function(v){var c=(v==='crisis'||v==='trauma'||v==='addiction')?'coral':(v==='personality'||v==='eating')?'purple':(v==='emotion'||v==='somatic'||v==='grief')?'blue':(v==='sexual')?'pink':(v==='workplace'||v==='family')?'amber':'teal';issueHtml+='<span class="tag '+c+'">'+(issueMap[v]||v)+'</span>';});
-    otherIssues.forEach(function(v){issueHtml+='<span class="tag gray">'+v+'</span>';});
+    issues.forEach(function(v){var isCustom=otherIssues.indexOf(v)>=0;var c=isCustom?'gray':((v==='crisis'||v==='trauma'||v==='addiction')?'coral':(v==='personality'||v==='eating')?'purple':(v==='emotion'||v==='somatic'||v==='grief')?'blue':(v==='sexual')?'pink':(v==='workplace'||v==='family')?'amber':'teal');issueHtml+='<span class="tag '+c+'">'+(issueMap[v]||v)+'</span>';});
   }
   issueHtml+='</div>';
   if(description)issueHtml+='<p style="margin-top:10px;font-size:13px;color:#5F5E5A;background:#F5F5F0;padding:12px 14px;border-radius:10px;line-height:1.7">'+description+'</p>';
@@ -2252,19 +2251,19 @@ function generateResult() {
 
   if(specials.includes('diagnosed')||specials.includes('medication')||issues.includes('personality')){cards.push({top:!cards.length,badge:'医心联动',badgeClass:'badge-amber',title:'建议：精神科-咨询联合模式',desc:'存在精神科诊断或人格成长/发展性议题，建议采用联合工作模式。',tags:['DBT取向','精神动力学','精神科协作','长程咨询'],require:['从业年限：8年+','注册心理师级别','需与精神科协作']});currentMinYears=Math.max(currentMinYears,8);currentMinCredential='注册心理师';currentRecommendedApproaches.push('DBT','精神动力学');}
 
-  if(issues.includes('trauma')){cards.push({top:!cards.length,badge:'强烈推荐',badgeClass:'badge-green',title:'推荐取向：创伤聚焦咨询（EMDR / TF-CBT）',desc:'创伤类议题需要受过专项创伤训练的咨询师。',tags:['EMDR取向','TF-CBT','创伤专项培训'],require:['从业年限：5年+','创伤专项培训认证','督导≥200小时']});currentMinYears=Math.max(currentMinYears,5);currentRecommendedApproaches.push('EMDR','CBT');}
+  if(issues.includes('trauma')){cards.push({top:!cards.length,badge:'强烈推荐',badgeClass:'badge-green',title:'推荐取向：创伤聚焦咨询（EMDR 眼动脱敏 / TF-CBT 创伤聚焦认知行为疗法）',desc:'创伤类议题需要受过专项创伤训练的咨询师。',tags:['EMDR 眼动脱敏','TF-CBT 创伤聚焦认知行为疗法','创伤专项培训'],require:['从业年限：5年+','创伤专项培训认证','督导≥200小时']});currentMinYears=Math.max(currentMinYears,5);currentRecommendedApproaches.push('EMDR','CBT');}
 
   if(issues.includes('relationship')||issues.includes('marriage')){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：关系/婚姻咨询',desc:'关系类议题推荐具备家庭治疗培训背景的咨询师。',tags:['家庭治疗取向','EFT婚姻治疗','系统式治疗'],require:['从业年限：3年+','家庭/婚姻咨询专项培训']});currentMinYears=Math.max(currentMinYears,3);currentRecommendedApproaches.push('家庭治疗','EFT');}
 
   if(issues.includes('adolescent')||document.getElementById('occupation').value==='student_k12'){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：青少年专项咨询',desc:'青少年问题推荐具备儿童青少年专项培训的咨询师。',tags:['青少年专项','家庭治疗','CBT取向'],require:['从业年限：3年+','青少年/儿童专项培训']});currentMinYears=Math.max(currentMinYears,3);currentRecommendedApproaches.push('家庭治疗','CBT');}
 
-  if(issues.includes('emotion')||(scores.mood>=3||scores.anxiety>=3)){cards.push({top:!cards.length,badge:totalScore>=15?'建议优先':'推荐',badgeClass:totalScore>=15?'badge-amber':'badge-green',title:'推荐取向：CBT / ACT 认知行为疗法',desc:'情绪困扰首选循证证据最充分的认知行为疗法。',tags:['CBT取向','ACT取向','短程结构化','循证支持'],require:['从业年限：1年+','二级咨询师及以上',totalScore>=15?'建议先精神科评估':'无特殊限制']});currentRecommendedApproaches.push('CBT','ACT');}
+  if(issues.includes('emotion')||(scores.mood>=3||scores.anxiety>=3)){cards.push({top:!cards.length,badge:totalScore>=15?'建议优先':'推荐',badgeClass:totalScore>=15?'badge-amber':'badge-green',title:'推荐取向：CBT（认知行为疗法）/ ACT（接纳承诺疗法）',desc:'情绪困扰首选循证证据最充分的认知行为疗法。',tags:['CBT 认知行为疗法','ACT 接纳承诺疗法','短程结构化','循证支持'],require:['从业年限：1年+','二级咨询师及以上',totalScore>=15?'建议先精神科评估':'无特殊限制']});currentRecommendedApproaches.push('CBT','ACT');}
 
   if(issues.includes('growth')||(!issues.length&&!cards.length)){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：人本主义 / 存在主义咨询',desc:'自我成长类议题适合人本主义或存在主义取向。',tags:['人本主义','存在主义','来访者中心','中长程'],require:['从业年限：1年+','二/三级咨询师均可','无特殊限制']});currentRecommendedApproaches.push('人本主义');}
 
-  if(issues.includes('workplace')){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：EAP / 组织心理学方向',desc:'职场困扰（倦怠、霸凌、转型）推荐具备EAP或组织心理学背景的咨询师。',tags:['EAP经验','CBT取向','职业规划'],require:['从业年限：3年+','EAP或企业心理服务经验']});currentMinYears=Math.max(currentMinYears,3);currentRecommendedApproaches.push('CBT');}
+  if(issues.includes('workplace')){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：EAP（员工帮助计划）/ 组织心理学方向',desc:'职场困扰（倦怠、霸凌、转型）推荐具备 EAP 或组织心理学背景的咨询师。',tags:['EAP 员工帮助计划经验','CBT 认知行为疗法','职业规划'],require:['从业年限：3年+','EAP 或企业心理服务经验']});currentMinYears=Math.max(currentMinYears,3);currentRecommendedApproaches.push('CBT');}
 
-  if(issues.includes('eating')){cards.push({top:!cards.length,badge:'建议优先',badgeClass:'badge-amber',title:'建议：进食障碍专项咨询',desc:'进食障碍涉及身心双重因素，建议寻求具备专项训练的咨询师，必要时配合精神科评估。',tags:['进食障碍专项','CBT-E','精神科协作'],require:['从业年限：5年+','进食障碍专项培训','建议精神科联合评估']});currentMinYears=Math.max(currentMinYears,5);currentRecommendedApproaches.push('CBT','DBT');}
+  if(issues.includes('eating')){cards.push({top:!cards.length,badge:'建议优先',badgeClass:'badge-amber',title:'建议：进食障碍专项咨询',desc:'进食障碍涉及身心双重因素，建议寻求具备专项训练的咨询师，必要时配合精神科评估。',tags:['进食障碍专项','CBT-E 强化认知行为疗法','精神科协作'],require:['从业年限：5年+','进食障碍专项培训','建议精神科联合评估']});currentMinYears=Math.max(currentMinYears,5);currentRecommendedApproaches.push('CBT','DBT');}
 
   if(issues.includes('addiction')){cards.push({top:!cards.length,badge:'建议优先',badgeClass:'badge-amber',title:'建议：成瘾行为专项咨询',desc:'成瘾类议题建议寻求具备成瘾干预专项训练的咨询师，配合精神科评估。',tags:['成瘾干预专项','CBT取向','精神科协作'],require:['从业年限：5年+','成瘾行为专项培训','需排除共病']});currentMinYears=Math.max(currentMinYears,5);currentRecommendedApproaches.push('CBT','DBT');}
 
@@ -2272,7 +2271,7 @@ function generateResult() {
 
   if(issues.includes('sexual')){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：性心理专项咨询',desc:'性心理议题需要受过性心理专项训练的咨询师。',tags:['性心理专项培训','CBT取向','系统式治疗'],require:['从业年限：3年+','性心理专项培训认证','尊重多元性别认同']});currentMinYears=Math.max(currentMinYears,3);currentRecommendedApproaches.push('CBT');}
 
-  if(issues.includes('somatic')){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：身心整合 / CBT / 正念',desc:'心身困扰（躯体化、健康焦虑）推荐具备身心整合或正念训练的咨询师。',tags:['正念减压(MBSR)','CBT取向','精神科协作'],require:['从业年限：3年+','正念或身心训练','建议先排除器质性病变']});currentMinYears=Math.max(currentMinYears,3);currentRecommendedApproaches.push('CBT');}
+  if(issues.includes('somatic')){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：身心整合 / CBT（认知行为疗法）/ 正念',desc:'心身困扰（躯体化、健康焦虑）推荐具备身心整合或正念训练的咨询师。',tags:['正念减压（MBSR）','CBT 认知行为疗法','精神科协作'],require:['从业年限：3年+','正念或身心训练','建议先排除器质性病变']});currentMinYears=Math.max(currentMinYears,3);currentRecommendedApproaches.push('CBT');}
 
   if(issues.includes('family')){cards.push({top:!cards.length,badge:'推荐',badgeClass:'badge-green',title:'推荐取向：家庭系统治疗',desc:'家庭系统议题推荐具备家庭治疗培训背景的咨询师。',tags:['家庭治疗取向','系统式治疗','鲍恩家庭系统'],require:['从业年限：5年+','家庭治疗专项培训','建议家庭成员参与']});currentMinYears=Math.max(currentMinYears,5);currentRecommendedApproaches.push('家庭治疗');}
 
@@ -2289,7 +2288,7 @@ function generateResult() {
   document.getElementById('referral_cards').innerHTML=html;
 
   // Notes
-  var notes=['<strong>评估非诊断：</strong>本问卷仅作参考，不构成医学诊断。最终转介决策需由专业咨询师根据实际情况判断。','请携带本报告前往咨询，帮助咨询师快速了解您的基本情况。','初次咨询前，可以提前了解咨询师的受训背景和擅长议题。','心理咨询需要一定时间，建议做好连续4-8次咨询的准备。'];
+  var notes=['<strong>评估非诊断：</strong>本问卷仅作参考，不构成医学诊断。最终转介决策需由专业咨询师根据实际情况判断。','请携带本报告前往咨询，帮助咨询师快速了解您的基本情况。','初次咨询前，可以提前了解咨询师的受训背景和擅长议题。','心理咨询需要一定时间，建议做好连续 4–8 次咨询的准备。'];
   if(totalScore>=15)notes.unshift('<strong style="color:#A03030">建议先行精神科评估：</strong>症状评分较高（'+totalScore+'/25），建议在开始系统心理咨询前，先前往精神卫生中心或三甲医院心理/精神科进行专业诊断，排除或确诊可能的精神障碍。');
   if(crisisVal!=='safe')notes.unshift('<strong style="color:#A03030">危机安全提醒：</strong>检测到危机风险信号。如果您正处于危险中，请立即拨打 <a href="tel:12356" style="color:#BF360C">12356（心理援助）</a> 或 <a href="tel:110" style="color:#BF360C">110（紧急求助）</a>，并确保告知身边信任的人。请将危机状态如实告知咨询师。');
   var notesHtml='<ul style="padding-left:18px;font-size:13px;color:#5F5E5A;line-height:2">';notes.forEach(function(n){notesHtml+='<li>'+n+'</li>';});notesHtml+='</ul>';
@@ -2500,8 +2499,8 @@ function generateResult() {
   var assessmentPayload = {
     id:viewToken,
     view_token:viewToken,
-    visitor_name:name,visitor_age:parseInt(age)||null,visitor_gender:genderText,
-    visitor_occupation:occText,visitor_city:cityVal,filled_by:filledBy,prev_counseling:prevText,budget:budgetVal,preferred_formats:formats,
+    visitor_name:name,visitor_age:parseInt(age)||null,visitor_gender:genderVal,
+    visitor_occupation:occVal,visitor_city:cityVal,filled_by:filledBy,prev_counseling:prevVal,budget:budgetVal,preferred_formats:formats,
     gender_pref:document.getElementById('gender_pref').value,
     age_pref:document.getElementById('age_pref').value,
     orientation_pref:document.getElementById('orientation_pref').value,
@@ -2516,11 +2515,11 @@ function generateResult() {
     ai_talk_replace:(document.getElementById('ai_talk_replace')||{}).value||null,
     ai_talk_gain:getAiTalkValues().ai_talk_gain,
     expects:Array.from(document.querySelectorAll('#expect_grid input:checked')).map(function(e){return e.value;}),
-    issues:issues,description:description,duration:durationText,
+    issues:issues,description:description,duration:durationVal,
     recommended_approaches:currentRecommendedApproaches.slice(),
     score_mood:scores.mood,score_anxiety:scores.anxiety,score_sleep:scores.sleep,
     score_function:scores.function,score_relation:scores.relation,
-    total_score:totalScore,severity:severity,specials:specials,crisis_level:crisisVal,
+    total_score:totalScore,severity:severity,severityStandard:severityStandard,specials:specials,crisis_level:crisisVal,
     user_agent:navigator.userAgent.substring(0,200)
   };
   // 无条件写入评估ID（三层：内存→sessionStorage→localStorage），确保后续匹配申请始终可用
