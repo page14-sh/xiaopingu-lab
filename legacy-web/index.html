@@ -1091,6 +1091,9 @@ async function doCounselorLogin() {
     <div class="card" id="gate_question_card">
       <p class="card-title" style="font-size:22px;">危机安全排查</p>
       <p class="card-sub" style="font-size:16px;line-height:1.8;">开始填写前，先确认一件事：你现在的状态，是否适合用本工具做评估匹配。请如实作答，这直接关系你的安全。</p>
+      <div style="margin:16px 0;padding:14px 16px;background:#FDF3EF;border:1.5px solid #E8C4B8;border-radius:12px;">
+        <p style="font-size:15px;color:#8A4A2B;line-height:1.8;margin:0;"><strong>⚠️ 不知道怎么填、或没有合适选项？</strong>没关系——如果你现在感到很难受、说不清自己的状态，或者不确定该怎么选，请先停下：直接拨打 <a href="tel:12356" style="color:#9A3F2A;font-weight:700;text-decoration:none;">12356 心理援助热线</a>，或前往线下医疗机构的 <strong>精神科 / 心理科门诊</strong>做面对面评估。有人陪你一起判断，比自己硬填更稳妥。</p>
+      </div>
       <p style="font-size:18px;font-weight:600;color:#3d3a34;line-height:1.8;margin:18px 0 14px;">近三个月内，你有没有过下面这些想法或行为？<br>请选择最符合你现状的一项：</p>
       <div id="gate_options" style="display:grid;gap:12px;">
         <div class="gate-opt" data-value="safe" onclick="selectGate(this)" role="radio" aria-checked="false" style="display:flex;gap:12px;align-items:flex-start;padding:16px;border:2px solid #E8E4DC;border-radius:12px;cursor:pointer;background:#fff;">
@@ -1114,6 +1117,12 @@ async function doCounselorLogin() {
             <p style="margin:4px 0 0;font-size:15px;color:#7A7268;line-height:1.7;">我有具体计划，或近期有过自伤、自杀的行为</p>
           </div>
         </div>
+      </div>
+      <div style="margin-top:14px;">
+        <a href="javascript:void(0)" onclick="showUncertainHelp()" style="display:flex;gap:10px;align-items:center;padding:14px 16px;border:1.5px dashed #C4BBA8;border-radius:12px;text-decoration:none;background:#FAF7F0;transition:border-color 0.2s;" onmouseover="this.style.borderColor='#9A3F2A'" onmouseout="this.style.borderColor='#C4BBA8'">
+          <span style="font-size:20px;flex-shrink:0;">🤔</span>
+          <span style="font-size:15px;color:#5a4a3f;line-height:1.6;"><strong>我不确定该怎么选 / 没有符合我的选项</strong><br><span style="color:#8A7069;font-size:13px;">点这里，看看现在该怎么办</span></span>
+        </a>
       </div>
       <div style="margin-top:20px;padding:14px 16px;background:#FFF8E8;border:1.5px solid #E8C4B8;border-radius:12px;">
         <p style="font-size:15px;color:#8A5A2B;line-height:1.8;margin:0 0 10px;"><strong>确认前请知悉：</strong>你所填写的信息须真实、准确。这项排查直接关系你的人身安全与后续服务安排，<strong>如因隐瞒真实情况造成后果，你需承担相应法律责任</strong>。</p>
@@ -1147,6 +1156,19 @@ async function doCounselorLogin() {
       <p style="font-size:13px;line-height:1.8;color:#A09889;margin:0;">本工具不提供诊断，也不做危机处理。等状态稳定、医生评估之后，随时可以回来使用。</p>
       <p style="text-align:center;margin:16px 0 0;"><a href="javascript:void(0)" onclick="gateBack()" style="font-size:13px;color:#A09889;text-decoration:underline;">我刚才选错了，返回重新选择</a></p>
       <p style="text-align:center;margin:8px 0 0;"><a href="javascript:void(0)" onclick="backToShowcase()" style="font-size:13px;color:#A09889;text-decoration:underline;">返回首页</a></p>
+    </div>
+    <div class="card" id="uncertain_help_card" style="display:none;">
+      <p class="card-title" style="font-size:20px;color:#9A3F2A;">没关系，先别急着填</p>
+      <p style="font-size:16px;line-height:1.9;color:#5a4a3f;margin:0 0 14px;">如果你说不清自己现在的状态，或觉得选项都不太像你——<strong>这不是你的问题</strong>。问卷只能覆盖一部分情况，有些感受需要人面对面地听你说。这种情况下，直接求助比硬填更合适。</p>
+      <div style="display:grid;gap:10px;margin:0 0 14px;">
+        <a href="tel:12356" style="display:block;padding:16px;background:#FDF3EF;border:1.5px solid #E8C4B8;border-radius:12px;text-decoration:none;">
+          <span style="font-size:22px;font-weight:700;color:#9A3F2A;">12356</span>
+          <span style="display:block;font-size:14px;color:#8A7069;margin-top:2px;">全国心理援助热线 · 24 小时 · 有人听你说</span>
+        </a>
+      </div>
+      <p style="font-size:15px;line-height:1.8;color:#5a4a3f;margin:0 0 14px;">也可以前往最近医院的<strong>精神科 / 心理科门诊</strong>做一次<strong>线下评估</strong>——由专业人员当面了解你的情况，判断你需要什么样的帮助。这样更稳妥。</p>
+      <p style="font-size:13px;line-height:1.8;color:#A09889;margin:0 0 16px;">如果你其实能说清、只是刚才没想好，也可以返回继续填写。</p>
+      <button type="button" class="btn" onclick="gateBackUncertain()" style="width:100%;margin-top:4px;font-size:16px;padding:14px;background:#fff;border:1.5px solid #C4BBA8;color:#5a4a3f;">返回继续填写</button>
     </div>
   </div>
 
@@ -1925,7 +1947,11 @@ function toggleGateBtn(){
   var btn = document.getElementById('gate_confirm_btn');
   var ready = !!(cb && cb.checked && sel);
   btn.disabled = !ready;
-  btn.textContent = ready ? '确认，开始填写 →' : '请先完成选择并勾选确认';
+  if (!ready) { btn.textContent = '请先完成选择并勾选确认'; return; }
+  var v = sel.getAttribute('data-value');
+  if (v === 'passive') { btn.textContent = '确认，继续（后续会提醒你危机资源）'; }
+  else if (v === 'active') { btn.textContent = '确认，查看紧急支持'; }
+  else { btn.textContent = '确认，开始填写 →'; }
 }
 function confirmGate(){
   var v = document.getElementById('crisis_screen').value;
@@ -1942,13 +1968,26 @@ function confirmGate(){
     return;
   }
   try { sessionStorage.setItem(GATE_KEY, 'passed'); } catch(e) {}
-  if (v === 'passive') showToast('已记录。为你匹配时会优先安排。');
+  if (v === 'passive') {
+    showToast('已记录：有消极念头但无具体计划。若你感到难以承受，可随时拨打 12356 心理援助热线。');
+  }
   // 适合 → 进入知情同意页
   proceedToConsent();
 }
 function gateBack(){
   document.getElementById('crisis_stop_card').style.display = 'none';
   document.getElementById('gate_question_card').style.display = 'block';
+}
+function showUncertainHelp(){
+  document.getElementById('gate_question_card').style.display = 'none';
+  document.getElementById('crisis_stop_card').style.display = 'none';
+  document.getElementById('uncertain_help_card').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function gateBackUncertain(){
+  document.getElementById('uncertain_help_card').style.display = 'none';
+  document.getElementById('gate_question_card').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 
 // --- "其他" 自定义议题标签 ---
