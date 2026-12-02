@@ -106,8 +106,12 @@ function counselorPreview(row) {
 function visitorPreview(row) {
   const age = Number(row.visitor_age);
   const age_range = Number.isFinite(age) ? (age < 18 ? '18 岁以下' : age < 30 ? '18–29 岁' : age < 45 ? '30–44 岁' : age < 60 ? '45–59 岁' : '60 岁及以上') : (row.visitor_age_range || '未提供');
+  // 轻预览：仅咨询师在匹配前可读的「来访者自行填写、且不参与匹配评分」字段。
+  // 这些字段永不进 matchCounselors，仅作接案判断参考；匹配通过后仍放开全量 row。
   return { id: row.id, match_request_status: row.match_request_status || 'pending', description: row.description || '',
     visitor_age_range: age_range, visitor_gender: row.visitor_gender || '未提供', visitor_city: row.visitor_city || '未提供',
+    visitor_occupation: row.visitor_occupation || '', prev_counseling: row.prev_counseling || '',
+    duration: row.duration || '', specials: row.specials || [],
     appointment_id: row.appointment_id || null, created_at: row.created_at || null };
 }
 function profileOnly(row) {
