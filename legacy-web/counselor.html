@@ -3194,7 +3194,6 @@ function loadPanelRequests() {
         : '<span style="color:#856404;background:#FFF3CD;padding:2px 8px;border-radius:4px;font-size:11px">⏳ 待处理</span>';
 
       var issueMap = {emotion:'情绪困扰',relationship:'关系困境',trauma:'创伤经历',growth:'自我成长',adolescent:'青少年问题',marriage:'婚姻/伴侣',personality:'人格成长/发展性议题',crisis:'危机状态',workplace:'职场困扰',eating:'进食障碍',addiction:'成瘾行为',grief:'丧亲哀伤',sexual:'性心理议题',somatic:'心身困扰',family:'家庭系统'};
-      var scoreColors = function(v) { return v >= 4 ? '#C4654A' : v >= 2 ? '#B8860B' : '#5C7A52'; };
       var cInfo = crisisInfo(a.crisis_level);
 
       html += '<div class="request-card' + (isPending ? ' req-pending' : '') + cInfo.cardClass + '">';
@@ -3203,7 +3202,11 @@ function loadPanelRequests() {
 
       // 基本信息行
       html += '<div class="req-meta">';
-      if (a.visitor_age) html += '👤 ' + a.visitor_age + '岁';
+      if (isPending) {
+        if (a.visitor_age_range) html += '👤 ' + esc(a.visitor_age_range);
+      } else if (a.visitor_age) {
+        html += '👤 ' + a.visitor_age + '岁';
+      }
       if (a.visitor_gender && a.visitor_gender !== '不便透露') html += ' · ' + a.visitor_gender;
       if (a.visitor_city) html += ' · 📍' + esc(a.visitor_city);
       if (a.visitor_occupation) html += ' · ' + esc(a.visitor_occupation);
@@ -3212,7 +3215,7 @@ function loadPanelRequests() {
       // 简要摘要行（非 pending 也显示）
       html += '<div class="req-meta" style="margin-top:2px">';
       html += '📞 ' + esc(a.match_request_contact || '-') + ' · ';
-      html += '📊 总分 ' + (a.total_score || 0) + '/25 · ';
+      if (!isPending && a.total_score != null) html += '📊 总分 ' + a.total_score + '/25 · ';
       html += '🏷 ' + (a.severity || a.severityStandard || '-');
       if (a.duration) html += ' · ⏱ ' + esc(a.duration);
       html += ' · 🕐 ' + formatTime(a.created_at);
@@ -3248,59 +3251,15 @@ function loadPanelRequests() {
           }
         }
 
-        // 五维症状评分
-        var dims = [
-          ['情绪低落', a.score_mood], ['焦虑紧张', a.score_anxiety], ['睡眠困难', a.score_sleep],
-          ['功能受损', a.score_function], ['人际紧张', a.score_relation]
-        ];
-        html += '<div class="req-scores">';
-        dims.forEach(function(d) {
-          var val = parseInt(d[1]) || 0;
-          var pct = (val / 5 * 100).toFixed(0);
-          html += '<div class="req-score-item"><span class="req-score-label">' + d[0] + '</span>' +
-            '<div class="req-score-bar"><div class="req-score-fill" style="width:' + pct + '%;background:' + scoreColors(val) + '"></div></div>' +
-            '<span class="req-score-val" style="color:' + scoreColors(val) + '">' + val + '/5</span></div>';
-        });
-        html += '</div>';
-
         // 来访自述
         if (a.description) {
           html += '<div class="req-description">💬 ' + esc(a.description) + '</div>';
         }
 
-        // 偏好设置行
+        // 偏好设置行（pending 下仅展示「既往咨询史」这一自填项；budget/方式/偏好等计分输入后端不返回，避免空跑）
         html += '<div class="req-prefs">';
-        if (a.budget) html += '<span class="req-pref-tag">💰 ' + esc({low:'300元/次以内',mid:'300-600元/次',high:'600-1000元/次',premium:'1000元/次以上',welfare:'希望公益价格'}[a.budget] || a.budget) + '</span>';
         if (a.prev_counseling) html += '<span class="req-pref-tag">📋 既往：' + esc(a.prev_counseling) + '</span>';
-        if (a.preferred_formats) {
-          var fmts = typeof a.preferred_formats === 'string' ? a.preferred_formats.split(',') : a.preferred_formats;
-          html += '<span class="req-pref-tag">📡 ' + (fmts || []).map(esc).join('、') + '</span>';
-        }
-        if (a.gender_pref && a.gender_pref !== 'any') html += '<span class="req-pref-tag">👤 倾向：' + esc({male:'希望男性咨询师',female:'希望女性咨询师'}[a.gender_pref] || a.gender_pref) + '</span>';
-        if (a.comm_style) {
-          var csMap = {listening:'倾听型',guided:'引导型',leading:'带动型',collaborative:'对话型',directive:'指导型'};
-          html += '<span class="req-pref-tag">💭 ' + (csMap[a.comm_style] || a.comm_style) + '</span>';
-        }
-        if (a.filled_by === 'parent') html += '<span class="req-pref-tag" style="background:#FFF3E0;color:#E65100">📋 家长代填</span>';
         html += '</div>';
-
-        // C-NIP 偏好（选项集与来访表单 index.html 一致；未收录值按原值展示，避免漏显示）
-        var cnipMap = {
-          cnip_structure: {label:'结构',values:{structured:'结构化',balanced:'两者兼顾',open:'自由探索'}},
-          cnip_emotion: {label:'情感',values:{emotional:'深入感受',balanced:'两者兼顾',rational:'聚焦解决'}},
-          cnip_timefocus: {label:'时间',values:{past:'探讨过去',balanced:'两者兼顾',present:'关注当下'}},
-          cnip_warmth: {label:'立场',values:{warm:'温和支持',balanced:'两者兼顾',direct:'坦诚直接'}},
-          cnip_homework: {label:'作业',values:{yes:'愿意',neutral:'无所谓',no:'不太愿意'}},
-          cnip_relational: {label:'关系',values:{discuss:'想讨论',neutral:'无所谓',skip:'不需要'}}
-        };
-        var cnipParts = [];
-        Object.keys(cnipMap).forEach(function(k) {
-          var v = a[k];
-          if (v) cnipParts.push(cnipMap[k].label + ':' + (cnipMap[k].values[v] || v));
-        });
-        if (cnipParts.length > 0) {
-          html += '<div class="req-cnip">🧩 C-NIP：' + cnipParts.join(' · ') + '</div>';
-        }
       }
 
       // 拒绝理由
