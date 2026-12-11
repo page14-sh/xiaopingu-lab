@@ -180,6 +180,7 @@ function publicCounselor(row) {
   delete output.photo_ethics;
   delete output.wx_openid;
   delete output.wx_bind_token;
+  delete output.consent;
   if (!output.contact_wechat_public) delete output.contact_wechat;
   if (!output.contact_phone_public) delete output.contact_phone;
   if (!output.contact_email_public) delete output.contact_email;
@@ -220,7 +221,7 @@ async function authorizeRowsForRead(store, table, rows, params, session) {
     if (session && session.role === 'counselor') {
       return rows
         .filter((row) => row.match_request_cid === session.subject || row.selected_counselor_id === session.subject)
-        .map(publicRow);
+        .map((row) => { const out = publicRow(row); delete out.consent; return out; });
     }
     const capability = exactFilter(params, 'view_token') || exactFilter(params, 'id');
     if (!capability) return null;
@@ -288,6 +289,22 @@ function sanitizeCreate(table, input) {
     row.created_at = row.created_at || now;
     for(const key of ['visitor_user_id','visitor_id','match_id','match_request_reviewed_by','match_request_reviewed_at','match_request_reviewed_note'])delete row[key];
     row.match_request_status = row.match_request_cid ? 'pending' : null;
+    // 知情同意存档：仅接受三个布尔分项，规范化后落库（审计留痕）
+    if (row.consent !== undefined) {
+      const c = row.consent;
+      if (!c || typeof c !== 'object') {
+        delete row.consent;
+      } else {
+        row.consent = {
+          confirm_read: c.confirm_read === true,
+          confirm_sensitive: c.confirm_sensitive === true,
+          confirm_contact: c.confirm_contact === true,
+          agreed_at: typeof c.agreed_at === 'string' ? c.agreed_at : now
+        };
+      }
+    } else {
+      delete row.consent;
+    }
   } else if (table === 'counselors') {
     row.id = row.id || uuid();
     row.edit_token = crypto.randomBytes(24).toString('base64url');
@@ -302,6 +319,22 @@ function sanitizeCreate(table, input) {
     delete row.review_note;
     delete row.reviewed_at;
     delete row.reviewed_by;
+    // 知情同意存档：仅接受三个布尔分项，规范化后落库（审计留痕）
+    if (row.consent !== undefined) {
+      const c = row.consent;
+      if (!c || typeof c !== 'object') {
+        delete row.consent;
+      } else {
+        row.consent = {
+          confirm_read: c.confirm_read === true,
+          confirm_sensitive: c.confirm_sensitive === true,
+          confirm_ethics: c.confirm_ethics === true,
+          agreed_at: typeof c.agreed_at === 'string' ? c.agreed_at : now
+        };
+      }
+    } else {
+      delete row.consent;
+    }
   } else {
     row.id = row.id || uuid();
     row.created_at = row.created_at || now;

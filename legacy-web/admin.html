@@ -2536,7 +2536,7 @@
       // 10. 擅长议题覆盖
       renderChart('chart-specialty', 'bar', function() {
         const sc = {};
-        c.forEach(x => { (x.specialties || []).forEach(s => { sc[s] = (sc[s] || 0) + 1; }); });
+        c.forEach(x => { (x.specialties || []).forEach(s => { const k = issueLabel(s); sc[k] = (sc[k] || 0) + 1; }); });
         const sorted = Object.entries(sc).sort((p, q) => q[1] - p[1]).slice(0, 10);
         return {
           labels: sorted.map(x => x[0]),

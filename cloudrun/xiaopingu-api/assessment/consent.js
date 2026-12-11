@@ -128,14 +128,23 @@ function createConsentRepository(store, { now = () => new Date().toISOString() }
     async decide(principal, input) {
       requirePrincipal(principal);
       if (principal.role !== 'visitor') deny('仅本人可签署或撤销');
-      const { scope, version, document_hash, agreed, channel, client_event_id, expected_revision } = input;
+      const { scope, version, document_hash, agreed, channel, client_event_id, expected_revision, confirm_read, confirm_sensitive, confirm_contact } = input;
       validScope(scope); requireId(version, 'version'); requireId(client_event_id, 'client_event_id'); revision(expected_revision);
       if (typeof agreed !== 'boolean' || !CHANNELS.includes(channel) ||
           typeof document_hash !== 'string' || !/^[a-f0-9]{64}$/.test(document_hash)) {
         throw new AssessmentError('XG_BAD_PARAM', '同意请求字段不合法', 400);
       }
+      // 三项分项确认：同意时须为布尔值；撤回时忽略
+      const items = {};
+      for (const key of ['confirm_read', 'confirm_sensitive', 'confirm_contact']) {
+        const value = input[key];
+        if (value !== undefined && typeof value !== 'boolean') {
+          throw new AssessmentError('XG_BAD_PARAM', '同意分项字段不合法', 400);
+        }
+        items[key] = value;
+      }
       const visitorId = principal.subject;
-      const operation = { scope, version, document_hash, agreed, channel, expected_revision };
+      const operation = { scope, version, document_hash, agreed, channel, expected_revision, ...items };
       const id = documentKey(visitorId, client_event_id);
       return store.transaction(async (tx) => {
         await visitorIn(tx, visitorId);
@@ -172,7 +181,10 @@ function createConsentRepository(store, { now = () => new Date().toISOString() }
           visitor_id: visitorId, scope, version, document_hash, agreed,
           revision: expected_revision + 1, policy_revision: agreed ? policy.revision : state.policy_revision,
           agreed_at: agreed ? timestamp : state.agreed_at, revoked_at: agreed ? null : timestamp,
-          last_action_id: id, access_revision: state?.access_revision || 0
+          last_action_id: id, access_revision: state?.access_revision || 0,
+          confirm_read: agreed ? items.confirm_read : state?.confirm_read,
+          confirm_sensitive: agreed ? items.confirm_sensitive : state?.confirm_sensitive,
+          confirm_contact: agreed ? items.confirm_contact : state?.confirm_contact
         };
         const action = { action_id: id, visitor_id: visitorId, scope, version, document_hash,
           action: agreed ? 'agreed' : 'revoked', channel, occurred_at: timestamp,

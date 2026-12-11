@@ -454,7 +454,7 @@
         <p>5. 咨询师确认：其为入驻平台上传的头像、证明照片等内容，保证享有合法权利，不存在侵犯第三方著作权、肖像权等合法权益的情形；咨询师授予平台在入驻合作期间，为资质审核、平台运营、档案留存、争议核查处理的目的，对该类内容进行存储、使用、展示的非独占许可；该许可自账号注销之日终止，法律法规强制要求留存的除外。平台不得超出本条款载明范围使用前述内容。</p>
 
         <p style="font-weight:600;margin:10px 0 4px">三、敏感个人信息处理（单独同意项）</p>
-        <p>本项为单独同意，独立于其他授权，您可自主选择同意或不同意；不同意不影响平台其他基础服务使用，仅无法开展入驻资质核验、流派标签认证相关功能。</p>
+        <p>本项为单独同意，独立于其他授权。入驻资质核验、流派标签认证均需处理您的敏感个人信息，故此项须同意方可完成入驻；平台将本项同意与其他授权分别记录、留存，便于您随时查阅与撤回。</p>
         <p>您知晓并确认：身份证件信息、资质证书、学历学位证书、伦理培训证明、流派受训证明及前述文件对应的影像照片，属于《中华人民共和国个人信息保护法》所规定的敏感个人信息，该类信息一旦泄露、非法使用，可能对您的人身、财产安全及人格尊严造成侵害。如您勾选同意，即代表您单独、明确、自愿同意平台仅为「身份真实性核实、入驻资格审核、流派标签认证」这一特定且必要目的，收集、存储、查阅上述敏感个人信息；平台将采取严格安全保护措施，仅限经授权的专职审核人员在审核场景内访问，全程操作留痕、可追溯，不超出前述目的使用，不擅自对外提供、公开该等信息。</p>
         <p>您有权随时通过平台公示的便捷渠道撤回本项单独同意。撤回同意后：平台将停止基于本授权继续收集、处理您新增的前述敏感个人信息；撤回不影响撤回前已基于您同意完成的审核行为效力；同时平台将无法为您完成或维持流派标签认证，您将不再参与对应流派相关的匹配服务。您同时享有查阅、复制、更正、删除、限制处理等法律规定的个人信息主体权利。</p>
 
@@ -1543,7 +1543,7 @@ function goStep2WithIntegrityCheck() {
     return;
   }
   try {
-    sessionStorage.setItem('xiaopingu_counselor_consent', JSON.stringify({confirm1:true, confirm2:true, confirm3:true, ts:Date.now()}));
+    sessionStorage.setItem('xiaopingu_counselor_consent', JSON.stringify({confirm_read:true, confirm_sensitive:true, confirm_ethics:true, ts:Date.now()}));
   } catch(e) {}
   goStep(2);
 }
@@ -2211,6 +2211,17 @@ function collectData() {
       var v = document.querySelector('input[name="has_violation"]:checked');
       var i = document.querySelector('input[name="has_incident"]:checked');
       return (v && v.value === '是') || (i && i.value === '是');
+    })(),
+    consent: (function() {
+      var c1 = document.getElementById('consent_c1');
+      var c2 = document.getElementById('consent_c2');
+      var c3 = document.getElementById('consent_c3');
+      return {
+        confirm_read: !!(c1 && c1.checked),
+        confirm_sensitive: !!(c2 && c2.checked),
+        confirm_ethics: !!(c3 && c3.checked),
+        agreed_at: new Date().toISOString()
+      };
     })()
   };
 }

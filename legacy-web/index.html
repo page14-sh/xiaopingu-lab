@@ -2604,7 +2604,13 @@ function generateResult() {
     score_mood:scores.mood,score_anxiety:scores.anxiety,score_sleep:scores.sleep,
     score_function:scores.function,score_relation:scores.relation,
     total_score:totalScore,severity:severity,severityStandard:severityStandard,specials:specials,crisis_level:crisisVal,
-    user_agent:navigator.userAgent.substring(0,200)
+    user_agent:navigator.userAgent.substring(0,200),
+    consent:(function(){
+      var c1=document.getElementById('consent-check1');
+      var c2=document.getElementById('consent-check2');
+      var c3=document.getElementById('consent-check3');
+      return {confirm_read:!!(c1&&c1.checked),confirm_sensitive:!!(c2&&c2.checked),confirm_contact:!!(c3&&c3.checked),agreed_at:new Date().toISOString()};
+    })()
   };
   // 无条件写入评估ID（三层：内存→sessionStorage→localStorage），确保后续匹配申请始终可用
   window.xiaopinguAsid = viewToken;

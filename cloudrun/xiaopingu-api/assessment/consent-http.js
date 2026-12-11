@@ -69,7 +69,7 @@ async function handleConsent({ req, res, url, principal, consent, scopedMatch, r
   } else if (own && req.method === 'POST') {
     parameters(url.searchParams, []);
     const body = await readJson(req);
-    fields(body, ['scope', 'version', 'document_hash', 'agreed', 'channel', 'client_event_id', 'expected_revision']);
+    fields(body, ['scope', 'version', 'document_hash', 'agreed', 'channel', 'client_event_id', 'expected_revision', 'confirm_read', 'confirm_sensitive', 'confirm_contact']);
     const result = await consent.decide(principal, body);
     sendJson(res, result.duplicated ? 200 : 201, result);
   } else sendJson(res, 405, { error: { code: 'XG_METHOD_NOT_ALLOWED', message: '该接口只允许规定的读写方法' } });
