@@ -592,6 +592,25 @@
   .consent-section ul { padding-left: 20px; }
   .consent-section li { margin-bottom: 4px; }
   .consent-section .highlight { background: #FFF8E1; padding: 12px 14px; border-radius: 8px; font-size: 13px; color: #5C7A52; line-height: 1.8; }
+  /* 前置重要提示：高对比警示条，尽到告知义务 */
+  .consent-alert {
+    background: #B3261E;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(179,38,30,0.28);
+  }
+  .consent-alert .alert-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 16px; font-weight: 700; letter-spacing: 1px;
+    margin-bottom: 10px; color: #fff;
+  }
+  .consent-alert .alert-title::before { content: '⚠️'; font-size: 20px; }
+  .consent-alert .alert-title::after { content: '请务必逐条仔细阅读'; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; letter-spacing: 0; margin-left: 4px; }
+  .consent-alert p { color: #fff; font-size: 13.5px; line-height: 1.85; margin: 0; }
+  .consent-alert p strong { color: #FFE082; }
   .consent-check { display: flex; align-items: flex-start; gap: 10px; margin: 20px 0; padding: 14px; background: #F7F4EF; border-radius: 10px; }
   .consent-check input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: #5C7A52; }
   .consent-check label { font-size: 14px; color: #3D3831; cursor: pointer; line-height: 1.6; }
@@ -794,10 +813,11 @@
     <h2>📋 心理咨询评估 · 来访者知情同意书</h2>
     <p class="consent-sub">在您开始匹配评估之前，请仔细阅读以下全部条款</p>
 
-    <div class="consent-section highlight">
-      <strong>前置重要提示</strong><br>
-      小平菇平台仅提供心理评估工具、咨询师信息匹配撮合、咨询过程记录管理服务，不属于医疗机构，不开展精神障碍诊断、治疗、心理治疗活动；所有评估结果仅用于咨询师匹配参考，不能替代精神科医师诊断、线下心理诊疗。心理咨询服务由入驻平台的独立咨询师向您提供，您与咨询师成立独立服务合同关系，平台不提供心理咨询服务本身。<br><br>
-      本同意书包含<strong>敏感个人信息单独同意、联系方式开放授权</strong>两项独立授权事项，您可以选择同意或不同意；不同意对应事项将无法使用对应功能，不会捆绑其他服务。
+    <div class="consent-alert">
+      <div class="alert-title">前置重要提示</div>
+      <p>小平菇平台<strong>仅提供</strong>心理评估工具、咨询师信息匹配撮合、咨询过程记录管理服务，<strong>不属于医疗机构</strong>，不开展精神障碍诊断、治疗、心理治疗活动；所有评估结果仅用于咨询师匹配参考，<strong>不能替代</strong>精神科医师诊断、线下心理诊疗。</p>
+      <p style="margin-top:8px">心理咨询服务由入驻平台的<strong>独立咨询师</strong>向您提供，您与咨询师成立独立服务合同关系，平台<strong>不提供心理咨询服务本身</strong>。</p>
+      <p style="margin-top:8px">本同意书包含<strong>敏感个人信息单独同意、联系方式开放授权</strong>两项独立授权事项，您可以选择同意或不同意；不同意对应事项将无法使用对应功能，<strong>不会捆绑</strong>其他服务。</p>
     </div>
 
     <div class="consent-section">
