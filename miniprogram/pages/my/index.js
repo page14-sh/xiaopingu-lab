@@ -1,10 +1,10 @@
 const { listMyAssessments, listApprovedCounselors, listAppointments, cancelAppointment, updateAssessment } = require('../../utils/api');
-const config = require('../../utils/config');
 const { buildCounselorMatches, buildReferralAdvice } = require('../../utils/matching');
 
 Page({
   data: {
     loading: true,
+    loadError: '',
     assessments: [],
     last_refreshed_text: ''
   },
@@ -26,6 +26,10 @@ Page({
     this.load().finally(() => {
       wx.stopPullDownRefresh();
     });
+  },
+
+  retryLoad() {
+    this.load();
   },
 
   startAutoRefresh() {
@@ -54,12 +58,10 @@ Page({
 
   load(options = {}) {
     const app = getApp();
-    let currentVisitor = null;
     if (!options.silent) this.setData({ loading: true });
-    return app.ensureVisitor().then((visitor) => {
-      currentVisitor = visitor;
+    return app.ensureVisitor().then(() => {
       return Promise.all([
-        listMyAssessments(visitor.openid),
+        listMyAssessments(),
         listApprovedCounselors()
       ]);
     }).then((rows) => {
@@ -80,13 +82,12 @@ Page({
           can_cancel: ['awaiting_counselor_confirmation', 'confirmed'].includes(appointment.status) && new Date(appointment.start_at).getTime() > Date.now()
         }))
       }));
-      this.currentVisitor = currentVisitor;
       const now = new Date();
       const timeText = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-      this.setData({ assessments, last_refreshed_text: timeText });
+      this.setData({ assessments, loadError: '', last_refreshed_text: timeText });
     }).catch((err) => {
       if (!options.silent) {
-        wx.showModal({ title: '加载失败', content: err.message || '请稍后重试', showCancel: false });
+        this.setData({ loadError: err.message || '微信登录或读取记录失败，请重试。' });
       }
     }).finally(() => {
       if (!options.silent) this.setData({ loading: false });
@@ -100,18 +101,15 @@ Page({
 
   applyDemoCounselor(e) {
     const id = e.currentTarget.dataset.id;
-    const counselorId = e.currentTarget.dataset.cid || config.localDemoCounselorId;
-    const counselorName = e.currentTarget.dataset.name || config.localDemoCounselorName || '本地演示咨询师';
+    const counselorId = e.currentTarget.dataset.cid;
+    const counselorName = e.currentTarget.dataset.name || '咨询师';
     const item = (this.data.assessments || []).find((a) => a.id === id);
     if (!item || !counselorId) return;
-    const visitor = this.currentVisitor || {};
 
     wx.showLoading({ title: '提交申请...' });
     updateAssessment(id, {
       match_request_name: item.visitor_name || '微信来访者',
-      match_request_contact: visitor.openid || item.visitor_openid || config.devOpenid,
       match_request_cid: counselorId,
-      match_request_status: 'pending',
       selected_counselor_id: counselorId,
       selected_counselor_name: counselorName,
       selected_at: new Date().toISOString()

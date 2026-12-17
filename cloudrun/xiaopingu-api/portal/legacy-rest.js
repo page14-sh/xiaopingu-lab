@@ -108,7 +108,8 @@ function visitorPreview(row) {
   const age_range = Number.isFinite(age) ? (age < 18 ? '18 岁以下' : age < 30 ? '18–29 岁' : age < 45 ? '30–44 岁' : age < 60 ? '45–59 岁' : '60 岁及以上') : (row.visitor_age_range || '未提供');
   return { id: row.id, match_request_status: row.match_request_status || 'pending', description: row.description || '',
     visitor_age_range: age_range, visitor_gender: row.visitor_gender || '未提供', visitor_city: row.visitor_city || '未提供',
-    appointment_id: row.appointment_id || null, created_at: row.created_at || null };
+    appointment_id: row.appointment_id || null, appointment_start_at: row.appointment_start_at || null,
+    appointment_end_at: row.appointment_end_at || null, created_at: row.created_at || null };
 }
 function profileOnly(row) {
   const out = { ...row };
@@ -180,11 +181,12 @@ function buildApproachEvidence(incoming, previous, finalApproaches, isAdmin, rev
 // ---------- 来访者能力凭证：匹配成功后才可见该咨询师勾选公开的联系方式 ----------
 // 来访者凭评估号（view_token）证明「我是谁、我和谁配对」；未匹配或审批中一律看不到。
 const VISITOR_MATCHED_STATUSES = ['approved', 'contacted'];
-async function visitorMatchedCounselorId(req) {
+async function visitorMatchedCounselorId(req, caller) {
   const capability = req && req.headers ? req.headers['x-assessment-token'] : '';
   if (!isUuid(capability || '')) return null;
   const row = await findOne('assessments', { view_token: capability });
   if (!row || row.migration_access === 'admin-review') return null;
+  if (row.migration_access === 'wechat' && !(caller.role === 'visitor' && caller.principal?.subject === row.visitor_user_id)) return null;
   if (!VISITOR_MATCHED_STATUSES.includes(row.match_request_status)) return null;
   return row.match_request_cid || null;
 }
@@ -332,13 +334,14 @@ async function handleRest(req, res, table, params, caller) {
     } else {
       // 匿名：能力键受限读
       if (table === 'counselors') {
-        visitorMatchedCid = await visitorMatchedCounselorId(req);
+        visitorMatchedCid = await visitorMatchedCounselorId(req, caller);
         rows = await findMany(table, {});
         rows = rows.filter(r=>r.is_active===true && r.review_status==='approved' && !r.is_demo);
       } else if (table === 'assessments') {
         const cap=exactCapability(filters);
         if(!cap)return sendJson(res,403,{message:'须使用完整评估凭证，咨询师编号不是来访者凭证'});
-        rows=(await findMany(table,{})).filter(r=>r.view_token===cap);
+        rows=(await findMany(table,{})).filter(r=>r.view_token===cap && (r.migration_access!=='wechat' ||
+          (caller.role==='visitor' && caller.principal?.subject===r.visitor_user_id)));
       } else {
         return sendJson(res, 403, { message: 'Forbidden' });
       }

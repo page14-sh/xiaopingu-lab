@@ -26,12 +26,21 @@ function counselorPhotoPayload(photos) {
 var XPG_ADMIN_TOKEN_KEY = 'xiaopingu_admin_token';
 var XPG_COUNSELOR_TOKEN_KEY = 'xiaopingu_counselor_token';
 
+function officialVisitorToken() {
+  if (localStorage.getItem('xpg_demo_active') === '1') return '';
+  return sessionStorage.getItem('xpg_official_token') || '';
+}
+
+function visitorCacheKey(key) {
+  return officialVisitorToken() ? key + ':' + sessionStorage.getItem('xpg_official_subject') : key;
+}
+
 function currentApiToken() {
   try {
     var page=location.pathname.split('/').pop();
     if(page==='admin.html'||/^a[0-9]/.test(page))return sessionStorage.getItem(XPG_ADMIN_TOKEN_KEY)||'';
     if(page==='counselor.html'||/^c[0-9]/.test(page))return localStorage.getItem(XPG_COUNSELOR_TOKEN_KEY)||'';
-    return localStorage.getItem('xpg_v2_visitor_token')||'';
+    return officialVisitorToken() || localStorage.getItem('xpg_v2_visitor_token') || '';
   } catch (_error) {
     return '';
   }
@@ -46,7 +55,7 @@ function currentApiToken() {
     if(target.origin!==api.origin||(target.pathname!==api.pathname&&target.pathname.indexOf(api.pathname.replace(/\/$/,'')+'/')!==0))return nativeFetch(resource,options);
     var next=Object.assign({},options||{}),headers=new Headers(next.headers||{}),token=currentApiToken(),path=target.pathname.slice(api.pathname.replace(/\/$/,'').length);
     if(!token&&localStorage.getItem('xpg_demo_active')==='1')token='xpgdemo.unauthenticated';
-    var initial=path==='/rest/v1/assessments'&&next.method==='POST';
+    var initial=path==='/rest/v1/assessments'&&next.method==='POST'&&!officialVisitorToken();
     if(initial){var body=JSON.parse(next.body),claim=credential();(Array.isArray(body)?body:[body]).forEach(function(row){row.client_claim_secret=claim;});next.body=JSON.stringify(body);}
     var supplied=headers.get('Authorization')||'';if(token&&(!supplied||/^Bearer\s*$/.test(supplied)||supplied==='Bearer '+SUPABASE_CONFIG.anonKey))headers.set('Authorization','Bearer '+token);
     next.headers=headers;var response=await nativeFetch(resource,next);

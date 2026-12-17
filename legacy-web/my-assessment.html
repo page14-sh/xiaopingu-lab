@@ -2,9 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>我的评估 · 小平菇</title>
 <style>
+  #official-records[hidden], #official-records [hidden]{display:none}
   :root{
     --green:#5C7A52; --green-d:#4a6542; --green-l:#F0F7EC;
     --ink:#3d3a34; --gray:#7A7268; --line:#E8E4DC; --bg:#FAF9F6;
@@ -64,6 +66,7 @@
   .wx .wx-t p{margin:0;font-size:13px;color:#6B7F62;line-height:1.6}
   .wx img{width:88px;height:88px;border-radius:8px;flex-shrink:0;border:1px solid #DCE8D6;background:#fff}
 </style>
+<link rel="stylesheet" href="assets/visitor-booking.css?v=20261218">
 </head>
 <body>
 <div class="head">
@@ -76,6 +79,14 @@
 
 <div class="wrap">
   <div class="err" id="err"></div>
+  <section class="card" id="official-records" hidden>
+    <h2>我的微信评估记录</h2>
+    <p id="official-status" role="status"></p>
+    <div id="official-list"></div>
+    <a class="btn block" id="official-new" href="index.html?from=official" hidden>开始新评估</a>
+    <button id="official-retry" class="btn ghost" hidden>重新微信登录</button>
+    <a class="note" href="my-assessment.html?legacy=1">用原评估号查看旧报告</a>
+  </section>
 
   <!-- 凭号进入 -->
   <div class="card" id="gate">
@@ -87,11 +98,11 @@
     <div class="wx">
       <div class="wx-t">
         <b>关注「小平菇」公众号</b>
-        <p>下次从公众号菜单「我的评估」直接进来，不用再记这串号。</p>
+        <p>在微信中关注服务号，点菜单「我的评估」登录网页版。<a href="wechat.html">查看服务号二维码</a></p>
       </div>
       <img src="wx-qr.jpg" alt="小平菇公众号二维码">
     </div>
-    <p class="note">评估号在完成评估的页面上可以看到并复制。忘记号码也可以在公众号里找回。</p>
+    <p class="note">网页评估号可以在评估结果页复制。</p>
   </div>
 
   <!-- 工作台 -->
@@ -135,6 +146,8 @@
       <div id="match-status"></div>
     </div>
 
+    <section id="booking" class="card booking" aria-label="我的预约" hidden></section>
+
     <!-- ③ 四评 -->
     <div class="card">
       <h2>③ 四评（循证评估）</h2>
@@ -145,13 +158,13 @@
     <!-- 下次怎么回来 -->
     <div class="card">
       <h2>下次怎么回来</h2>
-      <p class="desc">两种方式都能回到这个页面，不用记任何东西。</p>
+      <p class="desc">收藏本页链接，可随时回看这份网页报告。</p>
       <button class="btn ghost block" style="margin-top:0" onclick="copyLink()">🔗 复制本页链接（可收藏）</button>
       <div class="divider"></div>
       <div class="wx">
         <div class="wx-t">
           <b>关注「小平菇」公众号</b>
-          <p>下次从公众号菜单「我的评估」直接进来，不用输号。</p>
+          <p>在微信里点服务号菜单「我的评估」，查看此微信身份下的记录。<a href="wechat.html">查看二维码</a></p>
         </div>
         <img src="wx-qr.jpg" alt="小平菇公众号二维码">
       </div>
@@ -161,7 +174,10 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="supabase-config.js?v=20261103-private-photos"></script><script src="assets/demo-accounts.js?v=20261027-cloud"></script>
+<script src="assets/confirm-action.js?v=20261027-confirm"></script>
+<script src="assets/visitor-booking.js?v=20261218"></script>
+<script src="supabase-config.js?v=20261125-official"></script><script src="assets/demo-accounts.js?v=20261027-cloud"></script>
+<script src="assets/official-entry.js"></script>
 <script>
 var API = SUPABASE_CONFIG.url+'/rest/v1';
 var REST = SUPABASE_CONFIG.url;
@@ -175,23 +191,25 @@ function errBox(m){ var e=document.getElementById('err'); e.textContent=m; e.sty
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
 var STATUS = {
-  pending:  {t:'待审批', c:'pending',   d:'已收到你的匹配申请，平台正在核对并联系咨询师。'},
+  pending:  {t:'待选时间', c:'pending', d:'请选择可预约时段，提交后由咨询师确认。'},
+  visitor_confirmed: {t:'等待咨询师确认', c:'pending', d:'预约尚未生效，请在本页查看确认结果。'},
   approved: {t:'已通过', c:'approved',  d:'匹配通过。你的咨询师已确认，四评入口已开放。'},
   rejected: {t:'未通过', c:'rejected',  d:'这次匹配未通过，可以重新挑选其他咨询师提交申请。'},
   contacted:{t:'已联系', c:'contacted', d:'咨询师已与你取得联系，可以开始安排咨询。'}
 };
 
 function boot(){
+  if (param('legacy') === '1' && !param('aid') && !param('asid')) { switchAidBox(); return; }
   AID = param('aid') || param('asid') ||
-        localStorage.getItem('xiaopingu_my_asid') ||
-        localStorage.getItem('xiaopingu_assessment_id') || '';
+        localStorage.getItem(visitorCacheKey('xiaopingu_my_asid')) ||
+        localStorage.getItem(visitorCacheKey('xiaopingu_assessment_id')) || '';
   if (!AID) { document.getElementById('gate').style.display='block'; return; }
   // 支持 8 位短编号：先解析成完整评估号
   var isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(AID);
   if (!isUuid) {
     var norm = AID.toUpperCase().replace(/[^0-9A-Z]/g, '');
     if (norm.length !== 8) { document.getElementById('gate').style.display='block'; return; }
-    fetch(REST + '/resolve?code=' + encodeURIComponent(norm), { headers: { 'x-assessment-token': sessionStorage.getItem('xiaopingu_assessment_capability') || localStorage.getItem('xiaopingu_assessment_id') || localStorage.getItem('xiaopingu_my_asid') || '' } })
+    fetch(REST + '/resolve?code=' + encodeURIComponent(norm), { headers: { 'x-assessment-token': sessionStorage.getItem(visitorCacheKey('xiaopingu_assessment_capability')) || localStorage.getItem(visitorCacheKey('xiaopingu_assessment_id')) || localStorage.getItem(visitorCacheKey('xiaopingu_my_asid')) || '' } })
       .then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); })
       .then(function(res){
         if (res.ok && res.d && res.d.id) { AID = res.d.id; bootEnter(); }
@@ -203,11 +221,11 @@ function boot(){
   bootEnter();
 }
 function bootEnter(){
-  sessionStorage.setItem('xiaopingu_assessment_capability', AID);
+  sessionStorage.setItem(visitorCacheKey('xiaopingu_assessment_capability'), AID);
   document.getElementById('gate').style.display='none';
   document.getElementById('aid-text').textContent = AID;
   document.getElementById('full-report').href = 'index.html?view=' + encodeURIComponent(AID);
-  try { localStorage.setItem('xiaopingu_my_asid', AID); } catch(e){}
+  try { localStorage.setItem(visitorCacheKey('xiaopingu_my_asid'), AID); } catch(e){}
   load();
 }
 
@@ -215,7 +233,7 @@ function enterWithInput(){
   var v = document.getElementById('aid-input').value.trim();
   if (!v) { document.getElementById('aid-input').style.borderColor='#E53935'; toast('请输入评估号'); return; }
   document.getElementById('aid-input').style.borderColor='';
-  location.href = 'my-assessment.html?aid=' + encodeURIComponent(v);
+  location.href = 'my-assessment.html?legacy=1&aid=' + encodeURIComponent(v);
 }
 
 function copyAid(){
@@ -238,7 +256,7 @@ function copyLink(){
   document.body.removeChild(ta);
 }
 function switchAid(){
-  try { localStorage.removeItem('xiaopingu_my_asid'); } catch(e){}
+  try { localStorage.removeItem(visitorCacheKey('xiaopingu_my_asid')); } catch(e){}
   location.href = 'my-assessment.html';
 }
 
@@ -247,7 +265,7 @@ function fetchWithSession(url, extraHeaders){
   var base = {};
   for (var k in (extraHeaders || {})) base[k] = extraHeaders[k];
   var token = '';
-  try { token = localStorage.getItem('xpg_v2_visitor_token') || ''; } catch(e){}
+  try { token = currentApiToken(); } catch(e){}
   if (!token) return fetch(url, { headers: base });
   var withAuth = {};
   for (var k2 in base) withAuth[k2] = base[k2];
@@ -331,6 +349,7 @@ document.getElementById('basic').innerHTML = [
 
   // 匹配状态
   var st = d.match_request_status || '';
+  if (st === 'visitor_confirmed' && Date.parse(d.appointment_start_at) <= Date.now()) st = 'pending';
   var box = document.getElementById('match-status');
   var head;
   if (!st) {
@@ -338,7 +357,7 @@ document.getElementById('basic').innerHTML = [
            '<p class="note">你还没有申请匹配咨询师。回到评估报告页挑选咨询师并提交申请后，这里会显示进度。</p>';
   } else {
     var s = STATUS[st] || {t:st, c:'none', d:''};
-    head = '<span class="badge '+s.c+'">'+s.t+'</span><p class="note" style="margin-top:8px">'+s.d+'</p>';
+    head = '<span class="badge '+s.c+'">'+esc(s.t)+'</span><p class="note" style="margin-top:8px">'+s.d+'</p>';
   }
   box.innerHTML = head +
     (d.match_request_cid ? '<div id="c-info" class="note">咨询师信息加载中…</div>' : '') +
@@ -381,6 +400,8 @@ document.getElementById('basic').innerHTML = [
       }).catch(function(){});
   }
 
+  if (window.XpgBooking) XpgBooking.mount(document.getElementById('booking'), d, AID);
+
   // 四评入口 + 顶部待办条
   renderXg(st, d.match_id);
   loadXgTodo(st, d.match_id);
@@ -388,7 +409,7 @@ document.getElementById('basic').innerHTML = [
 
 function renderXg(){
   var box=document.getElementById('xg-entry');
-  var approved = DATA && DATA.match_request_status === 'approved';
+  var approved = DATA && ['approved','contacted'].includes(DATA.match_request_status);
   var cid = DATA && DATA.match_request_cid;
   if (approved && cid) {
     box.innerHTML='<button class="btn block" onclick="goXg()">进入我的咨询档案与评估 →</button>'+
@@ -401,7 +422,16 @@ function renderXg(){
 function loadXgTodo(){var bar=document.getElementById('xg-todo');if(bar)bar.style.display='none';}
 function goXg(){location.href='portal.html?asid='+encodeURIComponent(AID||'');}
 
-boot();
+if (!window.XpgOfficialEntry.open(bootEnterRecord)) boot();
+function bootEnterRecord(id) {
+  AID = id;
+  if (!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id)) {
+    location.replace('my-assessment.html?legacy=1&aid=' + encodeURIComponent(id));
+    return;
+  }
+  document.getElementById('official-records').hidden = true;
+  bootEnter();
+}
 </script>
 </body>
 </html>

@@ -141,17 +141,7 @@ http://127.0.0.1:8080/index.html
 用微信开发者工具打开 miniprogram/ 目录
 ```
 
-当前小程序开发配置指向 CloudRun 的微信域名。正式发布前仍需在微信后台绑定 CloudBase 环境和合法请求域名，并把演示用 `/wechat/login` 切换为 `wx.cloud` 原生身份。
-
-开发者工具本地调试时，小程序当前会访问：
-
-```text
-http://192.168.3.54:8787
-http://127.0.0.1:8787
-http://localhost:8787
-```
-
-其中 `192.168.3.54` 是当前机器的局域网 IP。换机器或换 Wi-Fi 后，请让本地 agent 先用 `ifconfig`/系统网络信息确认新 IP，并更新 `miniprogram/utils/config.js` 的 `apiBase`、`supabaseUrl` 和 `localApiHosts`。
+服务号二维码、网页版「我的评估」菜单、微信网页授权和真机验收步骤见[微信入口接入说明](docs/wechat-entry.md)。
 
 ## 数据后端
 

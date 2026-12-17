@@ -58,7 +58,7 @@ function createAssessmentRepository(store, { now = () => new Date().toISOString(
   return {
     async riskStatus(matchId){const match=await requireMatch(store,matchId);const state=await require('./risk-recheck').stateIn(store,match);return {out_of_scope:state.blocked,reason:state.blocked_reason||null};},
 
-    async createMatch(input) {
+    async createMatch(input, transaction) {
       const identity = Object.fromEntries(['match_id', 'visitor_id', 'counselor_id', 'assessment_id']
         .map((field) => [field, requireId(input[field], field)]));
       identity.previous_match_id = input.previous_match_id == null
@@ -67,7 +67,7 @@ function createAssessmentRepository(store, { now = () => new Date().toISOString(
         conflict('XG_SCOPE_MISMATCH', 'A cycle cannot be its own predecessor');
       }
       const timestamp = now();
-      return store.transaction(async (tx) => {
+      const create = async (tx) => {
         const existing = await tx.get(C.matches, identity.match_id);
         if (existing) {
           if (Object.entries(identity).some(([key, value]) => existing[key] !== value)) {
@@ -91,7 +91,8 @@ function createAssessmentRepository(store, { now = () => new Date().toISOString(
         await tx.put(C.matches, match.match_id, match);
         await tx.put(C.activeMatches, pairId, scopeOf(match));
         return match;
-      });
+      };
+      return transaction ? create(transaction) : store.transaction(create);
     },
 
     async closeMatch(matchId, sessionNo) {

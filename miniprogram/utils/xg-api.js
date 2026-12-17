@@ -19,7 +19,7 @@ function createXgClient(wxApi, settings, now = Date.now) {
       success(res) {
         if (res.statusCode >= 200 && res.statusCode < 300) return resolve(res.data);
         if (res.statusCode === 401) session = null;
-        const error = new Error((res.data && res.data.error && res.data.error.message) || '四评请求失败');
+        const error = new Error((res.data && (res.data.message || (res.data.error && res.data.error.message))) || '服务请求失败');
         error.statusCode = res.statusCode;
         reject(error);
       },
@@ -55,6 +55,10 @@ function createXgClient(wxApi, settings, now = Date.now) {
       }));
     },
     clearSession() { session = null; },
+    async rest(path, method, data) {
+      if (!/^(assessments|counselors|sessions|pcoms_ratings)(\?|$)/.test(path)) throw new Error('无效业务路径');
+      return send('/rest/v1/' + path, method, data, (await ensureSession()).token);
+    },
     async request(path, method = 'GET', data) {
       if (typeof path !== 'string' || !path.startsWith('/') || path.includes('..')) throw new Error('无效四评路径');
       const current = await ensureSession();
@@ -73,6 +77,7 @@ module.exports = {
   initXgCloud: () => currentClient().init(),
   ensureXgSession: () => currentClient().ensureSession(),
   xgRequest: (...args) => currentClient().request(...args),
+  restRequest: (...args) => currentClient().rest(...args),
   requestXgSubscription: (templateId) => currentClient().requestSubscription(templateId),
   clearXgSession: () => currentClient().clearSession()
 };

@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const { COLLECTIONS: C, AssessmentError, documentKey } = require('../assessment/model');
+const { requireAdmission } = require('../assessment/admission');
 const { deny } = require('../assessment/authorization');
 
 const ACTIVE = new Set(['awaiting_counselor_confirmation', 'confirmed', 'feedback_pending', 'payment_mismatch']);
@@ -27,7 +28,7 @@ function weekOf(value) {
 function safeSlots(slots, now) {
   if (!Array.isArray(slots) || slots.length > 120) fail('XPG_BAD_PARAM', '可预约时段格式不正确', 400);
   const seen = new Set();
-  return slots.map((slot) => {
+  const sorted = slots.map((slot) => {
     if (!slot || typeof slot !== 'object') fail('XPG_BAD_PARAM', '可预约时段格式不正确', 400);
     const start_at = iso(slot.start_at, 'start_at');
     const end_at = iso(slot.end_at, 'end_at');
@@ -41,10 +42,23 @@ function safeSlots(slots, now) {
     seen.add(key);
     return { start_at, end_at };
   }).sort((a, b) => a.start_at.localeCompare(b.start_at));
+  for (const [i, slot] of sorted.entries()) {
+    if (i && slot.start_at < sorted[i - 1].end_at) fail('XPG_SLOT_OVERLAP', '可预约时段不能重叠', 400);
+    if (weekOf(slot.start_at) !== weekOf(Date.parse(slot.end_at) - 1)) fail('XPG_BAD_PARAM', '时段不能跨自然周', 400);
+  }
+  return sorted;
+}
+
+function clearReference(intake) {
+  delete intake.appointment_id;
+  delete intake.appointment_start_at;
+  delete intake.appointment_end_at;
+  if (intake.match_request_status === 'visitor_confirmed') intake.match_request_status = 'pending';
 }
 
 function stateOf(row, now) {
   if (!row || !ACTIVE.has(row.status)) return row?.status || 'cancelled';
+  if (row.status === 'awaiting_counselor_confirmation' && Date.parse(row.start_at) <= now.getTime()) return 'expired';
   if (row.status === 'awaiting_counselor_confirmation' || new Date(row.end_at).getTime() > now.getTime()) return row.status;
   if (row.visitor_feedback && row.counselor_feedback) {
     return Number(row.visitor_feedback.amount) === Number(row.counselor_feedback.amount) ? 'completed' : 'payment_mismatch';
@@ -79,12 +93,12 @@ function visible(row, principal, now) {
   };
 }
 
-function createAppointments({ source, scan, now = () => new Date() }) {
+function createAppointments({ source, scan, approveMatchIn, now = () => new Date() }) {
   async function overdueFeedbackCount(counselorId) {
     const current = now();
     const rows = await scan(C.appointments, { counselor_id: counselorId });
     return rows.filter((row) => new Date(row.end_at).getTime() <= current.getTime() &&
-      !['cancelled', 'completed'].includes(stateOf(row, current)) && !row.counselor_feedback).length;
+      ['feedback_pending', 'payment_mismatch'].includes(stateOf(row, current)) && !row.counselor_feedback).length;
   }
 
   async function isCounselorBlocked(counselorId) {
@@ -99,26 +113,37 @@ function createAppointments({ source, scan, now = () => new Date() }) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(week_start)) fail('XPG_BAD_PARAM', 'week_start 格式不正确', 400);
     if (slots.some((slot) => weekOf(slot.start_at) !== week_start)) fail('XPG_BAD_PARAM', '时段必须属于同一自然周', 400);
     const id = documentKey('availability', principal.subject, week_start);
-    const record = { availability_id: id, counselor_id: principal.subject, week_start, slots, updated_at: current.toISOString() };
-    await source.transaction(async (tx) => { await tx.put(C.availability, id, record); });
-    return record;
+    // The calendar document serializes a slot claim and edits to that week.
+    // Client input may never create/remove a reservation.
+    return source.transaction(async tx => {
+      const previous = await tx.get(C.availability, id);
+      const next = slots.map(slot => ({ ...slot }));
+      for (const old of previous?.slots || []) {
+        if (!old.reservation || old.start_at <= current.toISOString()) continue;
+        const slot = next.find(item => item.start_at === old.start_at && item.end_at === old.end_at);
+        if (!slot) fail('XPG_SLOT_TAKEN', '日历中已有新预约，请刷新后保留已预约时段');
+        slot.reservation = old.reservation;
+      }
+      const record = { availability_id: id, counselor_id: principal.subject, week_start, slots: next, updated_at: current.toISOString() };
+      await tx.put(C.availability, id, record);
+      return { ...record, slots };
+    });
   }
 
   async function availability(principal, { counselor_id, week_start, assessment_id }) {
     if (!counselor_id || !week_start) fail('XPG_BAD_PARAM', '缺少咨询师或周起始日', 400);
     if (principal.role === 'visitor') {
-      const intake = await source.get('assessments', assessment_id);
-      if (!intake || intake.visitor_user_id !== principal.subject || intake.match_request_cid !== counselor_id) deny('无权查看该咨询师日程');
+      const intake = await requireAdmission(source, assessment_id, principal.subject);
+      if (intake.match_request_cid !== counselor_id || !['pending','visitor_confirmed','approved','contacted'].includes(intake.match_request_status)) deny('无权查看该咨询师日程');
     } else if (principal.role !== 'counselor' && principal.role !== 'admin') deny();
     if (principal.role === 'counselor' && principal.subject !== counselor_id) deny('只能查看自己的日历');
     const record = await source.get(C.availability, documentKey('availability', counselor_id, week_start));
-    const rows = await scan(C.appointments, { counselor_id });
-    const current = now();
-    const byStart = new Map(rows.filter((row) => ACTIVE.has(row.status) && stateOf(row, current) !== 'cancelled').map((row) => [row.start_at, row]));
+    const current = now().toISOString();
     return {
       counselor_id,
       week_start,
-      slots: (record?.slots || []).map((slot) => ({ ...slot, state: byStart.has(slot.start_at) ? 'booked' : 'available' }))
+      slots: (record?.slots || []).filter(slot => slot.start_at > current)
+        .map(({ start_at, end_at, reservation }) => ({ start_at, end_at, state: reservation ? 'booked' : 'available' }))
     };
   }
 
@@ -130,58 +155,113 @@ function createAppointments({ source, scan, now = () => new Date() }) {
     const assessment_id = String(input.assessment_id || '');
     if (!counselor_id || !assessment_id) fail('XPG_BAD_PARAM', '缺少预约信息', 400);
     if (await isCounselorBlocked(counselor_id)) fail('XPG_COUNSELOR_FEEDBACK_BLOCKED', '该咨询师正在补齐历史反馈，暂不提供新的匹配', 409);
-    const result = await source.transaction(async (tx) => {
-      const intake = await tx.get('assessments', assessment_id);
-      if (!intake || intake.visitor_user_id !== principal.subject || intake.match_request_cid !== counselor_id || intake.match_id) deny('当前匹配申请不可预约');
+    const appointment_id = randomUUID(); // A rebooked slot must not accept stale confirmation links.
+    const result = await source.transaction(async tx => {
+      if (Date.parse(start_at) <= now().getTime()) fail('XPG_APPOINTMENT_EXPIRED', '时段已过期，请重新选择');
+      const intake = await requireAdmission(tx, assessment_id, principal.subject);
+      if (intake.match_request_cid !== counselor_id || !intake.current_request_id) deny('当前匹配申请不可预约');
+      const prior = intake.appointment_id && await tx.get(C.appointments, intake.appointment_id);
+      if (prior && ACTIVE.has(stateOf(prior, current))) fail('XPG_SLOT_TAKEN', '已有预约，请先处理原预约');
+      const request = await tx.get(C.requests, intake.current_request_id);
+      if (!request || request.assessment_id !== assessment_id || request.counselor_id !== counselor_id ||
+          request.visitor_id !== principal.subject) deny('匹配申请已变化');
+      if (intake.match_id) {
+        const cycle = await tx.get(C.matches, intake.match_id);
+        if (cycle?.status !== 'active' || cycle.counselor_id !== counselor_id || cycle.visitor_id !== principal.subject ||
+            !['approved', 'contacted'].includes(intake.match_request_status)) deny('当前咨询周期不可预约');
+      } else if (request.status !== 'pending' || !['pending', 'visitor_confirmed'].includes(intake.match_request_status)) {
+        deny('申请已失效，请重新匹配');
+      }
       const counselor = await tx.get('counselors', counselor_id);
       if (!counselor || counselor.is_demo || counselor.is_active !== true || counselor.review_status !== 'approved') {
-        fail('XPG_COUNSELOR_UNAVAILABLE', '咨询师暂不可预约', 409);
+        fail('XPG_COUNSELOR_UNAVAILABLE', '咨询师暂不可预约');
       }
       const availabilityId = documentKey('availability', counselor_id, weekOf(start_at));
       const calendar = await tx.get(C.availability, availabilityId);
-      const slot = calendar?.slots?.find((item) => item.start_at === start_at);
-      if (!slot) fail('XPG_SLOT_UNAVAILABLE', '该时段不可预约', 409);
-      const appointment_id = documentKey('appointment', counselor_id, start_at);
-      const existing = await tx.get(C.appointments, appointment_id);
-      if (existing && ACTIVE.has(existing.status)) fail('XPG_SLOT_TAKEN', '该时段刚刚被预约，请选择其他时间', 409);
-      const appointment = { appointment_id, assessment_id, visitor_id: principal.subject, counselor_id, start_at: slot.start_at, end_at: slot.end_at,
-        status: 'awaiting_counselor_confirmation', visitor_confirmed_at: current.toISOString(), counselor_confirmed_at: null,
-        visitor_feedback: null, counselor_feedback: null, created_at: current.toISOString(), updated_at: current.toISOString() };
+      const slot = calendar?.slots?.find(item => item.start_at === start_at);
+      if (!slot) fail('XPG_SLOT_UNAVAILABLE', '该时段不可预约');
+      if (slot.reservation) fail('XPG_SLOT_TAKEN', '该时段刚刚被预约，请选择其他时间');
+      slot.reservation = appointment_id;
+      await tx.put(C.availability, availabilityId, calendar);
+      const stamp = current.toISOString();
+      const appointment = { appointment_id, assessment_id, visitor_id: principal.subject, counselor_id,
+        request_id: request.request_id, start_at, end_at: slot.end_at, match_id: intake.match_id || null,
+        status: 'awaiting_counselor_confirmation', visitor_confirmed_at: stamp, counselor_confirmed_at: null,
+        visitor_feedback: null, counselor_feedback: null, created_at: stamp, updated_at: stamp };
       await tx.put(C.appointments, appointment_id, appointment);
-      await tx.put('assessments', assessment_id, { ...intake, appointment_id, match_request_status: 'visitor_confirmed', updated_at: current.toISOString() });
+      await tx.put('assessments', assessment_id, { ...intake, appointment_id, appointment_start_at: start_at,
+        appointment_end_at: slot.end_at, updated_at: stamp,
+        match_request_status: intake.match_id ? intake.match_request_status : 'visitor_confirmed' });
       return appointment;
     });
     return visible(result, principal, current);
   }
 
-  async function confirm(principal, appointmentId, approveMatch) {
+  async function confirm(principal, appointmentId) {
     if (principal.role !== 'counselor') deny('仅咨询师可确认预约');
-    const current = now();
-    const appointment = await source.get(C.appointments, appointmentId);
-    if (!appointment || appointment.counselor_id !== principal.subject) deny('无权确认该预约');
-    if (appointment.status !== 'awaiting_counselor_confirmation') fail('XPG_APPOINTMENT_STATE', '该预约无法确认', 409);
-    if (new Date(appointment.start_at).getTime() <= current.getTime()) fail('XPG_APPOINTMENT_EXPIRED', '预约已过期', 409);
-    const intake = await source.get('assessments', appointment.assessment_id);
-    const approved = await approveMatch(intake, principal);
-    const final = await source.transaction(async (tx) => {
-      const latest = await tx.get(C.appointments, appointmentId);
-      if (!latest || latest.status !== 'awaiting_counselor_confirmation') fail('XPG_APPOINTMENT_STATE', '预约状态已变化', 409);
-      const next = { ...latest, status: 'confirmed', counselor_confirmed_at: current.toISOString(), match_id: approved.match_id || null, updated_at: current.toISOString() };
+    return source.transaction(async tx => {
+      const current = now();
+      const row = await tx.get(C.appointments, appointmentId);
+      if (!row || row.counselor_id !== principal.subject) deny('无权确认该预约');
+      if (row.status !== 'awaiting_counselor_confirmation') fail('XPG_APPOINTMENT_STATE', '预约状态已变化，请刷新');
+      if (Date.parse(row.start_at) <= current.getTime()) fail('XPG_APPOINTMENT_EXPIRED', '预约已过期');
+      const intake = await requireAdmission(tx, row.assessment_id, row.visitor_id);
+      if (intake.appointment_id !== appointmentId || intake.match_request_cid !== principal.subject ||
+          intake.current_request_id !== row.request_id || intake.match_id !== row.match_id)
+        fail('XPG_APPOINTMENT_STATE', '匹配申请已变化，请刷新');
+      const stamp = current.toISOString();
+      let matchId = intake.match_id;
+      if (matchId) {
+        const cycle = await tx.get(C.matches, matchId);
+        if (cycle?.status !== 'active' || cycle.counselor_id !== principal.subject || cycle.visitor_id !== row.visitor_id)
+          fail('XPG_APPOINTMENT_STATE', '咨询周期已变化');
+      } else {
+        if (intake.match_request_status !== 'visitor_confirmed') fail('XPG_APPOINTMENT_STATE', '申请状态已变化');
+        const approved = await approveMatchIn(tx, intake, principal, { match_request_status: 'approved',
+          match_request_reviewed_at: stamp, match_request_reviewed_by: principal.subject });
+        matchId = approved.match_id;
+      }
+      const next = { ...row, status: 'confirmed', counselor_confirmed_at: stamp, match_id: matchId, updated_at: stamp };
       await tx.put(C.appointments, appointmentId, next);
-      return next;
+      return visible(next, principal, current);
     });
-    return visible(final, principal, current);
+  }
+
+  async function release(tx, row, by, current) {
+    const id = documentKey('availability', row.counselor_id, weekOf(row.start_at));
+    const calendar = await tx.get(C.availability, id);
+    const slot = calendar?.slots?.find(s => s.reservation === row.appointment_id);
+    if (slot) {
+      delete slot.reservation;
+      await tx.put(C.availability, id, calendar);
+    }
+    const stamp = current.toISOString();
+    const next = { ...row, status: 'cancelled', cancellation: { by, at: stamp }, updated_at: stamp };
+    await tx.put(C.appointments, row.appointment_id, next);
+    return next;
+  }
+
+  async function releasePending(tx, intake) {
+    if (!intake.appointment_id) return;
+    const row = await tx.get(C.appointments, intake.appointment_id);
+    if (row?.status === 'awaiting_counselor_confirmation' && row.assessment_id === intake.id)
+      await release(tx, row, 'counselor', now());
+    clearReference(intake);
   }
 
   async function cancel(principal, appointmentId) {
-    const current = now();
-    return source.transaction(async (tx) => {
+    return source.transaction(async tx => {
+      const current = now();
       const row = await tx.get(C.appointments, appointmentId);
-      if (!row || (principal.role !== 'admin' && principal.subject !== row.visitor_id && principal.subject !== row.counselor_id)) deny('无权取消该预约');
-      if (!ACTIVE.has(row.status) || new Date(row.start_at).getTime() <= current.getTime()) fail('XPG_APPOINTMENT_CANNOT_CANCEL', '预约开始后不能取消', 409);
-      const next = { ...row, status: 'cancelled', cancellation: { by: principal.role, at: current.toISOString() }, updated_at: current.toISOString() };
-      await tx.put(C.appointments, appointmentId, next);
-      return visible(next, principal, current);
+      if (!row || (principal.role !== 'admin' && (!['visitor','counselor'].includes(principal.role) ||
+          principal.subject !== row[principal.role + '_id']))) deny('无权取消该预约');
+      if (!ACTIVE.has(row.status) || Date.parse(row.start_at) <= current.getTime()) fail('XPG_APPOINTMENT_CANNOT_CANCEL', '预约开始后不能取消');
+      const intake = await tx.get('assessments', row.assessment_id);
+      if (intake?.appointment_id === appointmentId) {
+        clearReference(intake);
+        await tx.put('assessments', row.assessment_id, { ...intake, updated_at: current.toISOString() });
+      }
+      return visible(await release(tx, row, principal.role, current), principal, current);
     });
   }
 
@@ -189,7 +269,7 @@ function createAppointments({ source, scan, now = () => new Date() }) {
     if (!['visitor', 'counselor'].includes(principal.role)) deny('只有来访者或咨询师可提交反馈');
     const current = now();
     const amount = Number(input.amount);
-    if (!Number.isFinite(amount) || amount < 0 || amount > 1000000 || Math.round(amount * 100) !== amount * 100) fail('XPG_BAD_AMOUNT', '已付金额不正确', 400);
+    if (!['number','string'].includes(typeof input.amount) || !/^\d+(\.\d{1,2})?$/.test(String(input.amount)) || amount > 1000000) fail('XPG_BAD_AMOUNT', '已付金额不正确', 400);
     const text = typeof input.feedback === 'string' ? input.feedback.trim().slice(0, 2000) : '';
     return source.transaction(async (tx) => {
       const row = await tx.get(C.appointments, appointmentId);
@@ -214,7 +294,18 @@ function createAppointments({ source, scan, now = () => new Date() }) {
     return source.transaction(async (tx) => {
       const row = await tx.get(C.appointments, appointmentId);
       if (!row) fail('XPG_NOT_FOUND', '预约不存在', 404);
-      const next = { ...row, status, override: { status, reason: input.reason.trim().slice(0, 500), by: principal.subject, at: current.toISOString() }, updated_at: current.toISOString() };
+      if (row.status === 'cancelled' && status !== 'cancelled') fail('XPG_APPOINTMENT_STATE', '时段已释放，请重新预约');
+      if (row.status === 'awaiting_counselor_confirmation' && status !== 'cancelled') fail('XPG_APPOINTMENT_STATE', '请由咨询师本人确认预约');
+      let next = row;
+      if (status === 'cancelled' && row.status !== 'cancelled') {
+        const intake = await tx.get('assessments', row.assessment_id);
+        if (intake?.appointment_id === appointmentId) {
+          clearReference(intake);
+          await tx.put('assessments', row.assessment_id, { ...intake, updated_at: current.toISOString() });
+        }
+        next = await release(tx, row, principal.role, current);
+      }
+      next = { ...next, status, override: { status, reason: input.reason.trim().slice(0, 500), by: principal.subject, at: current.toISOString() }, updated_at: current.toISOString() };
       await tx.put(C.appointments, appointmentId, next);
       return visible(next, principal, current);
     });
@@ -227,7 +318,7 @@ function createAppointments({ source, scan, now = () => new Date() }) {
       .sort((a, b) => a.start_at.localeCompare(b.start_at)).map((row) => visible(row, principal, now()));
   }
 
-  return { setAvailability, availability, request, confirm, cancel, feedback, override, list, overdueFeedbackCount, isCounselorBlocked };
+  return { releasePending, clearReference, setAvailability, availability, request, confirm, cancel, feedback, override, list, overdueFeedbackCount, isCounselorBlocked };
 }
 
 module.exports = { createAppointments, stateOf };

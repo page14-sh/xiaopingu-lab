@@ -6,7 +6,11 @@
   </view>
 
   <view wx:if="{{loading}}" class="card muted">加载中...</view>
-  <view wx:elif="{{assessments.length === 0}}" class="card muted">暂无评估记录，先去完成一次评估吧。</view>
+  <view wx:elif="{{assessments.length === 0 && !loadError}}" class="card">
+    <view class="muted">当前微信账号还没有小程序评估记录。</view>
+    <navigator class="btn btn-primary" url="/pages/assessment/index">填写第一份评估</navigator>
+  </view>
+  <view wx:elif="{{loadError}}" class="card"><view>{{loadError}}</view><button class="btn btn-ghost" bindtap="retryLoad">重试</button></view>
 
   <view wx:for="{{assessments}}" wx:key="id" class="card">
     <view class="title">{{item.visitor_name || '微信来访者'}}</view>

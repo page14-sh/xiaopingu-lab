@@ -337,6 +337,9 @@ function createRequestHandler(options) {
 
   const portalHandler=options.portalEnabled&&store.portal?require('./portal/http').createPortalHttp({portal:store.portal,photos:options.photos,signSession,sessionSecret,readJson,sendJson}):null;
   const accessHandler=options.portalEnabled&&store.portal?.access?require('./portal/access-http').createAccessHttp({portal:store.portal,photos:options.photos,signSession,sessionSecret,readJson,sendJson}):null;
+  const officialOAuth = options.portalEnabled && store.portal && require('./portal/official-oauth').createOfficialOAuth({
+    source: store.portal.source, signSession, sessionSecret, readJson, sendJson, provider: options.officialOAuthProvider
+  });
   // 咨询师登录失败限流（内存，单实例部署）：短登录码仅 6 位数字，无限流可被爆破
   const loginLimiter = new LoginRateLimiter();
   return async function handler(req, res) {
@@ -359,6 +362,7 @@ function createRequestHandler(options) {
       if (session && ['xpg-counselor-password-setup', 'xpg-counselor-profile'].includes(session.aud)) {
         sendJson(res,403,{message:'此凭证仅限指定的改密或资料填写操作'});return;
       }
+      if (officialOAuth && await officialOAuth(req, res, url)) return;
       if (portalHandler && await portalHandler(req,res,url,session)) return;
       if (await xgHandler(req, res, url, session)) return;
 

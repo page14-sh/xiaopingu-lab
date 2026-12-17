@@ -63,20 +63,24 @@ function createIdentityRepository(store) {
         return request;
       });
     },
-    async approveRequest(principal, id) {
+    async approveRequest(principal, id, transaction) {
       requirePrincipal(principal); requireId(id, 'request_id');
-      return store.transaction(async (tx) => {
+      const approve = async (tx) => {
         const request = await tx.get(C.requests, id);
         if (!request || !(principal.role === 'admin' ||
             (principal.role === 'counselor' && request.counselor_id === principal.subject))) deny();
-        await requireAdmission(tx,request.assessment_id,request.visitor_id);
+        const intake = await requireAdmission(tx,request.assessment_id,request.visitor_id);
+        if (intake.match_request_status === 'visitor_confirmed' && !transaction) {
+          throw new AssessmentError('XPG_CONFIRM_APPOINTMENT', '请在匹配申请中确认具体预约时段', 409);
+        }
         if (request.status === 'approved') return request;
         if (request.status !== 'pending') throw new AssessmentError('XG_REQUEST_STATE', '申请状态不可审批');
         const approved = { ...request, status: 'approved', approved_by: principal.subject,
           approved_role: principal.role, approved_at: new Date().toISOString() };
         await tx.put(C.requests, id, approved);
         return approved;
-      });
+      };
+      return transaction ? approve(transaction) : store.transaction(approve);
     },
     async approvedRequest(principal, id) {
       requirePrincipal(principal); requireId(id, 'request_id');

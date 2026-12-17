@@ -36,15 +36,15 @@ function createPortalHttp({portal,photos,signSession,sessionSecret,readJson,send
    if(p.startsWith('/v1/xg/portal/appointments')){
     let principal=session;
     const assessmentId=url.searchParams.get('assessment_id');
-    if(!principal&&req.headers['x-assessment-token']&&assessmentId)principal=await portal.capabilityVisitor(assessmentId,req.headers['x-assessment-token']);
+    if(!principal&&req.method==='GET'&&req.headers['x-assessment-token']&&assessmentId)principal=await portal.capabilityVisitor(assessmentId,req.headers['x-assessment-token']);
     if(!principal)deny();
     if(principal.role!=='admin')await portal.member(principal);
     const body=['POST','PATCH'].includes(req.method)?await readJson(req):{};
     const restPath=p.slice('/v1/xg/portal/appointments'.length);
-    if(restPath===''&&req.method==='GET')sendJson(res,200,await portal.appointments.list(principal,{assessment_id}));
+    if(restPath===''&&req.method==='GET')sendJson(res,200,await portal.appointments.list(principal,{assessment_id:assessmentId}));
     else if(restPath==='/availability'&&req.method==='GET'){
       const counselor_id=url.searchParams.get('counselor_id'),week_start=url.searchParams.get('week_start');
-      sendJson(res,200,await portal.appointments.availability(principal,{counselor_id,week_start,assessment_id}));
+      sendJson(res,200,await portal.appointments.availability(principal,{counselor_id,week_start,assessment_id:assessmentId}));
     }else if(restPath==='/availability'&&req.method==='POST'){
       fields(body,['week_start','slots']);sendJson(res,200,await portal.appointments.setAvailability(principal,body));
     }else if(restPath==='/request'&&req.method==='POST'){
@@ -56,7 +56,7 @@ function createPortalHttp({portal,photos,signSession,sessionSecret,readJson,send
       if(!match)throw new AssessmentError('XG_NOT_FOUND','接口不存在',404);
       const [,appointmentId,action]=match;
       if(action==='confirm'&&req.method==='POST'){
-        fields(body,[]);sendJson(res,200,await portal.appointments.confirm(principal,appointmentId,(intake,counselor)=>portal.patchIntake(intake,{match_request_status:'approved'}, {role:'counselor',principal:counselor})));
+        fields(body,[]);sendJson(res,200,await portal.appointments.confirm(principal,appointmentId));
       }else if(action==='cancel'&&req.method==='POST'){
         fields(body,[]);sendJson(res,200,await portal.appointments.cancel(principal,appointmentId));
       }else if(action==='feedback'&&req.method==='POST'){
@@ -72,7 +72,16 @@ function createPortalHttp({portal,photos,signSession,sessionSecret,readJson,send
     if(p!=='/v1/xg/portal/history'||req.method!=='GET'||url.searchParams.get('assessment_id')!==session.assessment_id)deny('旧链接仅供查阅对应历史');
     const owner=await portal.source.get(C.intakes,session.assessment_id);if(owner?.visitor_id!==session.subject)deny();
    }else await portal.member(session);
-   if(p==='/v1/xg/portal/history'&&req.method==='GET'){
+   if(p==='/v1/xg/portal/my-assessments'&&req.method==='GET'){
+    if(session.role!=='visitor'||!['wechat-cloud','wechat-official'].includes(session.auth_method))deny();
+    if(session.auth_method==='wechat-official'){
+      const rows=await portal.scan('assessments',{visitor_user_id:session.subject},2000,{id:true,created_at:true,short_id:true,_id:true});
+      sendJson(res,200,rows.map(({id,short_id,created_at})=>({id,short_id,created_at})).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))));
+      return true;
+    }
+    const rows=await portal.scan('assessments',{visitor_user_id:session.subject});
+    sendJson(res,200,rows.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))));
+   }else if(p==='/v1/xg/portal/history'&&req.method==='GET'){
     const q=Object.fromEntries(url.searchParams);fields(q,['assessment_id','source','after','limit']);
     sendJson(res,200,await history(portal,session,{...q,limit:q.limit===undefined?50:Number(q.limit)}));
    }else if(p==='/v1/xg/portal/board'&&req.method==='GET')sendJson(res,200,await portal.board(session));

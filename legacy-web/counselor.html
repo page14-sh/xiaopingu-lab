@@ -408,19 +408,6 @@
     </div>
   </div>
 
-  <!-- ===== STEP 0: 微信扫码绑定（注册模式显示；编辑/面板模式隐藏）===== -->
-  <div class="card" id="wx-bind-card" style="margin-bottom:16px">
-    <p class="card-title">🔐 先扫码绑定微信</p>
-    <p class="card-sub">用微信扫码关注「小平菇」公众号完成绑定。之后的匹配通知、登录工作台都用这个微信号。</p>
-    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px">
-      <div id="wx-bind-qr" style="width:150px;height:150px;border:1px solid #E8E4DC;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#FAF9F6;color:#A09889;font-size:13px;padding:8px;box-sizing:border-box;line-height:1.6;text-align:center;flex-shrink:0">二维码生成中…</div>
-      <div style="flex:1;min-width:200px">
-        <p id="wx-bind-status" style="font-size:14px;color:#5A6B52;margin:0 0 8px">等待扫码…</p>
-        <p style="font-size:12px;color:#A09889;margin:0;line-height:1.7">扫码后请点「关注」。绑定成功后这里会显示 ✓，然后继续填写下方档案。</p>
-      </div>
-    </div>
-  </div>
-
   <!-- ===== STEP 1: 资质信息 ===== -->
   <div class="section-block active" id="section1">
     <div class="card">
@@ -1699,45 +1686,6 @@ function onPeApproachEvidencePicked(input) { evidencePanel.onPicked(input); }
   evidencePanel.render();
 })();
 
-// ===== 微信扫码绑定（注册第 0 步；WX 未配置时降级提示，不阻塞填写）=====
-var _wxOpenid = '', _wxBindToken = '', _wxPollTimer = null;
-function startWxBind() {
-  var qrBox = document.getElementById('wx-bind-qr');
-  var stBox = document.getElementById('wx-bind-status');
-  if (!qrBox || !stBox) return;
-  fetch(SUPABASE_URL + '/wx/qrcode?kind=creg').then(function(r){ return r.json(); }).then(function(d){
-    if (!d.configured) {
-      qrBox.innerHTML = '<img src="wx-qr.jpg" style="width:100%;height:100%;object-fit:contain" alt="小平菇公众号">';
-      stBox.innerHTML = '可先扫码关注「小平菇」公众号；自动绑定开通后，直接填写下方档案即可（也可稍后在控制台补绑）';
-      return;
-    }
-    qrBox.innerHTML = '<img src="' + d.qr_url + '" style="width:100%;height:100%;object-fit:contain" alt="微信绑定二维码">';
-    _wxPollTimer = setInterval(function(){
-      fetch(SUPABASE_URL + '/wx/session?scene=' + d.scene).then(function(r){ return r.json(); }).then(function(s){
-        if (s.status === 'done') {
-          clearInterval(_wxPollTimer);
-          _wxOpenid = s.openid || '';
-          _wxBindToken = s.bind_token || '';
-          qrBox.innerHTML = '<div style="font-size:44px">✅</div>';
-          stBox.innerHTML = '<strong style="color:#5C7A52">已绑定微信 ✓</strong> 请继续填写下方档案';
-        }
-      }).catch(function(){});
-    }, 2000);
-  }).catch(function(){
-    stBox.textContent = '二维码加载失败，可直接填写档案，稍后在工作台补绑';
-  });
-}
-(function(){
-  var q = new URLSearchParams(location.search);
-  var isEdit = q.get('edit') || q.get('cid') || q.get('token');
-  if (isEdit) {
-    var c = document.getElementById('wx-bind-card');
-    if (c) c.style.display = 'none';
-    return;
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWxBind);
-  else startWxBind();
-})();
 var otherExtraCredentials = [];
 var otherPopulations = [];
 
@@ -2085,8 +2033,6 @@ function collectData() {
     photo_diploma: counselorPhotoPayload(photoStore.c_diploma),
     photo_ethics: counselorPhotoPayload(photoStore.c_ethics),
     approach_evidence: (typeof evidenceForm !== 'undefined') ? evidenceForm.payload() : undefined,
-    wx_openid: _wxOpenid || undefined,
-    wx_bind_token: _wxBindToken || undefined,
     bio_short: document.getElementById('c_bio_short').value.trim(),
     bio_full: document.getElementById('c_bio_full').value.trim(),
     has_violation: (function() { var el = document.querySelector('input[name="has_violation"]:checked'); return el ? el.value : '否'; })(),
@@ -2768,35 +2714,40 @@ function portalHeaders() {
   var token = localStorage.getItem('xiaopingu_counselor_token') || '';
   return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
 }
-function calendarMonday() {
-  var d = new Date(), offset = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - offset);
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function bookingTime(start, end) {
+  var a = new Date(Date.parse(start) + 8 * 3600000).toISOString();
+  var b = new Date(Date.parse(end) + 8 * 3600000).toISOString();
+  return a.slice(0,10) + ' ' + a.slice(11,16) + '–' + (a.slice(0,10) !== b.slice(0,10) ? '次日 ' : '') + b.slice(11,16) + '（北京时间）';
+}
+function calendarMonday(value) {
+  var d = value ? new Date(value + 'T12:00:00Z') : new Date(Date.now() + 8 * 3600000);
+  d.setUTCDate(d.getUTCDate() - (d.getUTCDay()+6)%7);
+  return d.toISOString().slice(0,10);
 }
 function selectedCalendarWeek() { return calendarWeekStart || calendarMonday(); }
 function setCalendarWeek(value) {
-  var date = new Date(value + 'T12:00:00');
-  if (Number.isNaN(date.getTime())) return;
-  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-  calendarWeekStart = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  if (!value) return;
+  calendarWeekStart = calendarMonday(value);
   loadAppointmentCalendar();
 }
 function renderCalendar() {
   var content = document.getElementById('panel-content');
   var slots = calendarSlots.map(function(slot, index) {
-    var start = new Date(slot.start_at), end = new Date(slot.end_at);
-    var label = (start.getMonth() + 1) + '月' + start.getDate() + '日 ' + String(start.getHours()).padStart(2, '0') + ':' + String(start.getMinutes()).padStart(2, '0') + '–' + String(end.getHours()).padStart(2, '0') + ':' + String(end.getMinutes()).padStart(2, '0');
+    var label = bookingTime(slot.start_at, slot.end_at);
     var color = slot.state === 'booked' ? '#FBE7E7;color:#A63D3D;border-color:#EEB7B7' : '#E8F4E5;color:#2F6B34;border-color:#A9D3A6';
     return '<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 10px;margin-top:7px;border:1px solid;border-radius:8px;background:' + color + '"><span>' + esc(label) + '</span><span>' + (slot.state === 'booked' ? '已预约' : '<button class="req-btn req-btn-outline" style="padding:2px 7px" onclick="removeCalendarSlot(' + index + ')">移除</button>') + '</span></div>';
-  }).join('') || '<p class="note">本周尚无可预约时段。添加后，来访者即可看到绿色时段。</p>';
-  var feedbacks = calendarAppointments.filter(function(a) { return ['feedback_pending', 'payment_mismatch'].includes(a.status) && !a.submitted_feedback; }).map(function(a) {
-    return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #eee"><strong>待反馈：</strong>' + esc(new Date(a.start_at).toLocaleString()) + '<br><input id="feedback-amount-' + a.appointment_id + '" type="number" min="0" step="0.01" placeholder="双方确认的已付金额（元）" style="padding:7px;margin-top:6px"><input id="feedback-text-' + a.appointment_id + '" maxlength="2000" placeholder="本次反馈（选填）" style="padding:7px;margin-top:6px"><button class="req-btn req-btn-approve" onclick="submitAppointmentFeedback(\'' + a.appointment_id + '\')">提交反馈</button></div>';
+  }).join('') || '<p class="note">本周暂无时段。添加后请保存本周日历。</p>';
+  var feedbacks = calendarAppointments.filter(function(a) { return a.status === 'payment_mismatch' || (a.status === 'feedback_pending' && !a.submitted_feedback); }).map(function(a) {
+    return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #eee"><strong>待反馈：</strong>' + esc(bookingTime(a.start_at,a.end_at)) + (a.status === 'payment_mismatch' ? '<p>双方金额不一致。您填写了 ' + esc(a.confirmed_amount) + ' 元，对方填写了 ' + esc(a.other_party_confirmed_amount) + ' 元，请核对。</p>' : '') + '<br><input id="feedback-amount-' + a.appointment_id + '" type="number" min="0" step="0.01" placeholder="双方确认的已付金额（元）" style="padding:7px;margin-top:6px"><input id="feedback-text-' + a.appointment_id + '" maxlength="2000" placeholder="本次反馈（选填）" style="padding:7px;margin-top:6px"><button class="req-btn req-btn-approve" onclick="submitAppointmentFeedback(\'' + a.appointment_id + '\')">提交反馈</button></div>';
   }).join('');
   var cancellable = calendarAppointments.filter(function(a) { return ['awaiting_counselor_confirmation', 'confirmed'].includes(a.status) && new Date(a.start_at) > new Date(); }).map(function(a) {
-    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #eee"><span>' + esc(new Date(a.start_at).toLocaleString()) + ' · ' + esc(a.status) + '</span><button class="req-btn req-btn-reject" onclick="cancelCounselorAppointment(\'' + a.appointment_id + '\')">取消预约</button></div>';
+    var pending = a.status === 'awaiting_counselor_confirmation';
+    return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #eee"><span>' + esc(bookingTime(a.start_at,a.end_at)) + ' · ' + (pending ? '待你确认' : '双方已确认') + '</span>' +
+      (pending ? '<button class="req-btn req-btn-approve" onclick="confirmCalendarAppointment(\'' + a.appointment_id + '\')">确认预约</button>' : '') +
+      '<button class="req-btn req-btn-reject" onclick="cancelCounselorAppointment(\'' + a.appointment_id + '\')">取消预约</button></div>';
   }).join('');
-  content.innerHTML = '<div class="request-card"><div class="req-name">维护未来一周预约日历</div><p class="req-meta">绿色为可预约，红色为已占用。已预约时段保留在日历中，避免误操作。</p>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label>选择周 <input id="calendar-week" type="date" value="' + selectedCalendarWeek() + '" onchange="setCalendarWeek(this.value)" style="padding:8px"></label><input id="calendar-start" type="datetime-local" style="padding:8px"><input id="calendar-end" type="datetime-local" style="padding:8px"><button class="req-btn req-btn-primary" onclick="addCalendarSlot()">添加时段</button><button class="req-btn req-btn-approve" onclick="saveCalendar()">保存本周日历</button></div>' + slots + '</div>';
+  content.innerHTML = '<div class="request-card"><div class="req-name">维护本周预约日历</div><p class="req-meta">使用北京时间，保存后来访者可选择未来 7 天内的空闲时段。已预约时段不可移除。</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label>选择周 <input id="calendar-week" type="date" value="' + selectedCalendarWeek() + '" onchange="setCalendarWeek(this.value)" style="padding:8px"></label><label>开始 <input id="calendar-start" type="datetime-local" style="padding:8px"></label><label>结束 <input id="calendar-end" type="datetime-local" style="padding:8px"></label><button class="req-btn req-btn-primary" onclick="addCalendarSlot()">添加时段</button><button class="req-btn req-btn-approve" onclick="saveCalendar()">保存本周日历</button></div>' + slots + '</div>';
   if (feedbacks) content.innerHTML += '<div class="request-card"><div class="req-name">咨询后待提交反馈</div><p class="req-meta">请填写已付金额；双方金额一致后，预约流程才会完成。</p>' + feedbacks + '</div>';
   if (cancellable) content.innerHTML += '<div class="request-card"><div class="req-name">即将开始的预约</div><p class="req-meta">开始前双方都可以取消预约。</p>' + cancellable + '</div>';
 }
@@ -2810,17 +2761,23 @@ function loadAppointmentCalendar() {
 function addCalendarSlot() {
   var start = document.getElementById('calendar-start').value, end = document.getElementById('calendar-end').value;
   if (!start || !end || new Date(end) <= new Date(start)) return showToast('请填写正确的开始与结束时间');
-  calendarSlots.push({ start_at: new Date(start).toISOString(), end_at: new Date(end).toISOString(), state: 'available' });
+  var from = Date.parse(start + '+08:00'), until = Date.parse(end + '+08:00');
+  if (from <= Date.now() || calendarMonday(start.slice(0,10)) !== selectedCalendarWeek()) return showToast('请选择当前日历周内尚未开始的时间');
+  if (until-from < 1800000 || until-from > 10800000 || (until-from)%600000) return showToast('时长须为 30 至 180 分钟，且为 10 分钟的倍数');
+  if (calendarSlots.some(function(s){return Date.parse(s.end_at)>from && Date.parse(s.start_at)<until;})) return showToast('时段有重叠，请调整起止时间');
+  calendarSlots.push({ start_at: new Date(from).toISOString(), end_at: new Date(until).toISOString(), state: 'available' });
   calendarSlots.sort(function(a, b) { return a.start_at.localeCompare(b.start_at); }); renderCalendar();
 }
 function removeCalendarSlot(index) { if (calendarSlots[index] && calendarSlots[index].state !== 'booked') { calendarSlots.splice(index, 1); renderCalendar(); } }
 function saveCalendar() {
-  fetch(SUPABASE_URL + '/v1/xg/portal/appointments/availability', { method: 'POST', headers: portalHeaders(), body: JSON.stringify({ week_start: selectedCalendarWeek(), slots: calendarSlots.map(function(s) { return { start_at: s.start_at, end_at: s.end_at }; }) }) })
-    .then(function(r) { if (!r.ok) throw new Error('保存失败'); return r.json(); }).then(function() { showToast('日历已保存'); loadAppointmentCalendar(); })
+  fetch(SUPABASE_URL + '/v1/xg/portal/appointments/availability', { method: 'POST', headers: portalHeaders(), body: JSON.stringify({ week_start: selectedCalendarWeek(), slots: calendarSlots.filter(function(s){return Date.parse(s.start_at)>Date.now();}).map(function(s) { return { start_at: s.start_at, end_at: s.end_at }; }) }) })
+    .then(function(r) { if (!r.ok) return r.json().then(function(d){throw new Error(d.message||'保存失败');}); return r.json(); }).then(function() { showToast('日历已保存'); loadAppointmentCalendar(); })
     .catch(function(error) { showToast(error.message || '保存失败'); });
 }
 function submitAppointmentFeedback(id) {
-  var amount = Number(document.getElementById('feedback-amount-' + id).value), feedback = document.getElementById('feedback-text-' + id).value;
+  var amountField = document.getElementById('feedback-amount-' + id);
+  if (!amountField.value || !amountField.checkValidity()) return showToast('请填写实际金额，最多两位小数');
+  var amount = Number(amountField.value), feedback = document.getElementById('feedback-text-' + id).value;
   fetch(SUPABASE_URL + '/v1/xg/portal/appointments/' + encodeURIComponent(id) + '/feedback', { method: 'POST', headers: portalHeaders(), body: JSON.stringify({ amount: amount, feedback: feedback }) })
     .then(function(r) { if (!r.ok) throw new Error('反馈提交失败'); return r.json(); }).then(function() { showToast('反馈已提交'); loadAppointmentCalendar(); })
     .catch(function(error) { showToast(error.message || '反馈提交失败'); });
@@ -3173,7 +3130,7 @@ function loadPanelRequests() {
       return;
     }
 
-    var pendingCount = records.filter(function(r) { return r.match_request_status === 'pending'; }).length;
+    var pendingCount = records.filter(function(r) { return r.match_request_status === 'pending' || r.match_request_status === 'visitor_confirmed'; }).length;
     var badge = document.getElementById('panel-badge');
     if (pendingCount > 0) {
       badge.style.display = 'inline';
@@ -3186,7 +3143,9 @@ function loadPanelRequests() {
     records.forEach(function(a) {
       panelAssessmentRecords[a.id] = a;
       var status = a.match_request_status || 'pending';
-      var isPending = status === 'pending';
+      var expired = status === 'visitor_confirmed' && Date.parse(a.appointment_start_at) <= Date.now();
+      if (expired) status = 'pending';
+      var isPending = status === 'pending' || status === 'visitor_confirmed';
       var statusLabel = status === 'approved' ? '<span style="color:#155724;background:#D4EDDA;padding:2px 8px;border-radius:4px;font-size:11px">✅ 已通过</span>'
         : status === 'visitor_confirmed' ? '<span style="color:#856404;background:#FFF3CD;padding:2px 8px;border-radius:4px;font-size:11px">📅 待你确认预约</span>'
         : status === 'rejected' ? '<span style="color:#721C24;background:#F8D7DA;padding:2px 8px;border-radius:4px;font-size:11px">❌ 已拒绝</span>'
@@ -3311,7 +3270,10 @@ function loadPanelRequests() {
       html += '<div class="req-actions">';
       html += '<button class="req-btn req-btn-outline" id="assessment-detail-btn-' + a.id + '" onclick="toggleAssessmentDetail(\'' + a.id + '\')">查看详情</button>';
       html += '<button class="req-btn req-btn-blue" onclick="openFourAssessment(\'' + a.id + '\')">进入四评工作台</button>';
-      html += '<button class="req-btn req-btn-outline" onclick="copyContact(\'' + esc(a.match_request_contact || '') + '\')">📋 复制联系方式</button>';
+      if (!isPending) html += '<button class="req-btn req-btn-outline" onclick="copyContact(\'' + esc(a.match_request_contact || '') + '\')">📋 复制联系方式</button>';
+      if (status === 'visitor_confirmed' && a.appointment_start_at && a.appointment_end_at) {
+        html += '<strong style="flex-basis:100%;margin:6px 0">预约时间 · ' + esc(bookingTime(a.appointment_start_at, a.appointment_end_at)) + '</strong>';
+      }
       // 审批按钮（仅 pending 状态）
       if (status === 'visitor_confirmed') {
         html += '<button class="req-btn req-btn-approve" onclick="approveMatchApplication(\'' + a.id + '\')">✅ 确认预约与匹配</button>';
@@ -3357,11 +3319,28 @@ function updateMatchStatus(id, status, note) {
 async function approveMatchApplication(id) {
   var record = panelAssessmentRecords[id];
   if (!record || !record.appointment_id) return showToast('请等待来访者先在日历中选择预约时间');
-  if (!await XPG_CONFIRM('确认该预约后，双方将互相开放详细资料并建立咨询周期。','确认预约')) return;
-  fetch(SUPABASE_URL + '/v1/xg/portal/appointments/' + encodeURIComponent(record.appointment_id) + '/confirm', { method: 'POST', headers: portalHeaders(), body: '{}' })
-    .then(function(r) { if (!r.ok) throw new Error('确认失败'); return r.json(); })
-    .then(function() { showToast('已确认预约，双方详细资料已开放'); loadPanelRequests(); })
-    .catch(function(error) { showToast(error.message || '确认失败'); });
+  return confirmBookedTime(record.appointment_id, record.appointment_start_at, record.appointment_end_at, loadPanelRequests);
+}
+
+function confirmCalendarAppointment(id) {
+  var row = calendarAppointments.find(function(a){return a.appointment_id === id;});
+  if (row) return confirmBookedTime(id, row.start_at, row.end_at, loadAppointmentCalendar);
+}
+
+async function confirmBookedTime(id, start, end, refresh) {
+  if (!start || !end || Date.parse(start) <= Date.now()) return showToast('预约时间已变化，请刷新后核对');
+  if (!await XPG_CONFIRM('确认 ' + bookingTime(start, end) + ' 的咨询？首次确认将建立匹配关系。','确认预约')) return;
+  try {
+    var r = await fetch(SUPABASE_URL + '/v1/xg/portal/appointments/' + encodeURIComponent(id) + '/confirm', { method:'POST', headers:portalHeaders(), body:'{}' });
+    if (!r.ok) {
+      var detail = await r.json();
+      throw new Error(detail.message || '预约未确认，请刷新查看');
+    }
+    showToast('双方已确认预约');
+  } catch (error) {
+    showToast(error.message || '确认失败，请刷新核对预约状态');
+  }
+  refresh();
 }
 
 function rejectMatchApplication(id) {

@@ -1,0 +1,35 @@
+.booking {
+  scroll-margin-top: 16px;
+  font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+  color: var(--ink);
+}
+.booking .booking-head,.booking .booking-summary {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.booking .booking-head h2,.booking .note {margin:0}
+.booking button,.booking input,.booking textarea {font:inherit;min-height:44px;cursor:pointer}
+.booking button:disabled {cursor:not-allowed;color:#635e55;background:#f1efe9}
+.booking button:focus-visible,.booking input:focus-visible,.booking textarea:focus-visible {outline:3px solid var(--green);outline-offset:3px}
+.booking-refresh {border:0;background:none;color:var(--green-d);padding:0 8px}
+.booking-message {font-size:14px;margin:10px 0;color:var(--green-d)}
+.booking-error {color:#8a452b}
+.booking-day {display:flex;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding:12px 0}
+.booking-day strong {min-width:110px;font-size:14px}
+.booking-times {display:flex;flex:1;flex-wrap:wrap;gap:8px}
+.booking-slot {font-variant-numeric:tabular-nums;border:1px solid #bdceb9;border-radius:8px;color:var(--green-d);background:#fff;padding:7px 12px}
+.booking-slot[aria-pressed=true] {background:var(--green-d);border-color:var(--green-d);color:white}
+.booking-slot:disabled {border-color:var(--line);font-size:14px}
+.booking-selection {margin:4px 0;font-weight:600;font-size:15px}
+.booking-summary {padding:12px;background:var(--green-l);border-radius:10px}
+.booking-state {color:var(--green-d);font-size:14px;font-weight:600}
+.booking-summary form {width:100%;font-size:14px}
+.booking-summary input,.booking-summary textarea {display:block;margin:4px 0 12px;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:16px;cursor:text}
+.booking-history {border-top:1px solid var(--line);margin-top:16px;padding-top:10px;font-size:14px}
+.booking-history summary {cursor:pointer;color:var(--green-d)}
+dialog[aria-label="确认操作"]::backdrop {background:rgba(49,54,45,.42)}
+dialog[aria-label="确认操作"] button {padding:10px 16px;min-height:44px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit}
+dialog[aria-label="确认操作"] button:last-child {background:var(--green-d);color:#fff;margin-left:10px}
+@media(max-width:520px) {
+  .booking-day {display:block}
+  .booking-times {margin-top:8px}
+  .booking-slot {flex:1 1 115px;padding:6px}
+  .booking-summary>button {width:100%}
+}
