@@ -5,7 +5,7 @@
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="assets/counselor-access.css?v=20261107">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#5C7A52">
+<meta name="theme-color" content="#7A5C9E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>小平菇 · 咨询师档案录入</title>
@@ -34,17 +34,17 @@
     -webkit-backdrop-filter: blur(10px);
   }
   .back-link {
-    color: #5C7A52; text-decoration: none; font-size: 13px;
+    color: #7A5C9E; text-decoration: none; font-size: 13px;
     display: flex; align-items: center; gap: 4px; flex-shrink: 0;
   }
   .logo-wrap {
     display: flex; align-items: center; justify-content: center;
     width: 38px; height: 38px;
-    background: linear-gradient(135deg, #E8F0E4 0%, #D4E4CC 100%);
+    background: linear-gradient(135deg, #F3EEF8 0%, #E0D6EE 100%);
     border-radius: 10px; flex-shrink: 0;
   }
   .logo-wrap svg { width: 28px; height: 28px; }
-  .brand-name { font-size: 16px; font-weight: 600; color: #5C7A52; }
+  .brand-name { font-size: 16px; font-weight: 600; color: #7A5C9E; }
   .page-header h1 { font-size: 13px; font-weight: 400; color: #6B635A; margin-top: 1px; }
 
   .main { max-width: 700px; margin: 0 auto; padding: 20px 16px 60px; }
@@ -56,8 +56,8 @@
     flex: 1; text-align: center; font-size: 11px; color: #B4B2A9;
     padding-bottom: 7px; border-bottom: 2px solid #E8E8E3; transition: all 0.25s;
   }
-  .step-item.active { color: #5C7A52; border-bottom-color: #5C7A52; font-weight: 600; }
-  .step-item.done { color: #8AAF7D; border-bottom-color: #C8DCC0; }
+  .step-item.active { color: #7A5C9E; border-bottom-color: #7A5C9E; font-weight: 600; }
+  .step-item.done { color: #B49CCB; border-bottom-color: #C9BED8; }
 
   /* Card */
   .card {
@@ -79,8 +79,8 @@
   .form-row .label-hint { font-size: 12px; color: #A09889; font-weight: 400; margin-left: 4px; }
   /* 照片上传槽位 */
   .photo-slots { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
-  .photo-slot { width: 96px; height: 96px; border-radius: 10px; border: 1.5px dashed #C8DCC0; background: #FAF9F6; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #A09889; font-size: 26px; position: relative; overflow: hidden; }
-  .photo-slot:hover { border-color: #5C7A52; color: #5C7A52; }
+  .photo-slot { width: 96px; height: 96px; border-radius: 10px; border: 1.5px dashed #C9BED8; background: #FAF9F6; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #A09889; font-size: 26px; position: relative; overflow: hidden; }
+  .photo-slot:hover { border-color: #7A5C9E; color: #7A5C9E; }
   .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
   .photo-slot .photo-del { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; line-height: 20px; text-align: center; cursor: pointer; }
   /* 流派受训证明 */
@@ -92,8 +92,8 @@
   .ev-badge.no { background: #FEF2F2; color: #991B1B; }
   .ev-badge.none { background: #F5F2EF; color: #8B7E6B; }
   .ev-thumb { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid #E8E4DC; }
-  .ev-btn { font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 1px solid #C8DCC0; background: #F0F7EC; color: #5C7A52; cursor: pointer; white-space: nowrap; font-family: inherit; }
-  .ev-btn:hover { border-color: #5C7A52; }
+  .ev-btn { font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 1px solid #C9BED8; background: #F3EEF8; color: #7A5C9E; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .ev-btn:hover { border-color: #7A5C9E; }
   .ev-btn.plain { background: #fff; border-color: #D8D2C8; color: #888; }
   .ev-empty { font-size: 12px; color: #A09889; padding: 10px 14px; background: #FAF9F6; border: 1px dashed #D8D2C8; border-radius: 8px; line-height: 1.7; }
   .required::after { content: " *"; color: #C4654A; }
@@ -105,7 +105,7 @@
     transition: border-color 0.2s; -webkit-appearance: none; appearance: none;
   }
   input:focus, select:focus, textarea:focus {
-    border-color: #5C7A52; box-shadow: 0 0 0 3px rgba(92,122,82,0.1);
+    border-color: #7A5C9E; box-shadow: 0 0 0 3px rgba(92,122,82,0.1);
   }
   textarea { resize: vertical; min-height: 80px; font-size: 16px; }
   select {
@@ -122,11 +122,11 @@
     user-select: none; -webkit-user-select: none; touch-action: manipulation;
   }
   .opt-card:active { transform: scale(0.97); }
-  .opt-card.selected { border-color: #5C7A52; background: #E8F0E4; }
+  .opt-card.selected { border-color: #7A5C9E; background: #F3EEF8; }
   .opt-card input { display: none; }
   .opt-card .opt-label { font-size: 13px; font-weight: 500; color: #3D3831; }
   .opt-card .opt-desc { font-size: 11px; color: #A09889; margin-top: 2px; }
-  .opt-card.selected .opt-label { color: #5C7A52; }
+  .opt-card.selected .opt-label { color: #7A5C9E; }
 
   /* Divider */
   .divider { border: none; border-top: 1px solid #F0ECE5; margin: 16px 0; }
@@ -140,8 +140,8 @@
   }
   .btn:active { transform: scale(0.96); }
   .btn-outline { background: #fff; border-color: #D5D0C8; color: #6B635A; }
-  .btn-primary { background: #5C7A52; color: #fff; border-color: #5C7A52; }
-  .btn-primary:hover { background: #4A6342; }
+  .btn-primary { background: #7A5C9E; color: #fff; border-color: #7A5C9E; }
+  .btn-primary:hover { background: #5D4378; }
 
   /* Section toggle */
   .section-block { display: none; }
@@ -162,8 +162,8 @@
   .puzzle-title { font-size:16px;font-weight:600;color:#3D3831;margin-bottom:14px; }
   .puzzle-canvas { border-radius:10px;border:1px solid #E8E4DC;display:block;margin:0 auto 14px; }
   .puzzle-track { position:relative;height:40px;background:#F7F4EF;border-radius:20px;border:1.5px solid #E8E4DC;margin:0 auto;width:300px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none; }
-  .puzzle-progress { position:absolute;top:0;left:0;height:100%;width:0;background:linear-gradient(90deg,#E8F0E4,#C8DCC0);border-radius:20px;transition:none; }
-  .puzzle-slider { position:absolute;top:-1px;left:0;width:40px;height:40px;background:#5C7A52;border-radius:50%;cursor:grab;box-shadow:0 2px 8px rgba(92,122,82,0.3);display:flex;align-items:center;justify-content:center;transition:left 0s; }
+  .puzzle-progress { position:absolute;top:0;left:0;height:100%;width:0;background:linear-gradient(90deg,#F3EEF8,#C9BED8);border-radius:20px;transition:none; }
+  .puzzle-slider { position:absolute;top:-1px;left:0;width:40px;height:40px;background:#7A5C9E;border-radius:50%;cursor:grab;box-shadow:0 2px 8px rgba(92,122,82,0.3);display:flex;align-items:center;justify-content:center;transition:left 0s; }
   .puzzle-slider:active { cursor:grabbing; }
   .puzzle-slider.success { background:#4CAF50; }
   .puzzle-slider.fail { animation:shake 0.4s ease; }
@@ -177,7 +177,7 @@
   .success-desc { font-size: 15px; color: #6B635A; line-height: 1.8; margin-bottom: 24px; }
   .success-contact { background: #F5F5F0; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: inline-block; min-width: 220px; }
   .success-contact-label { font-size: 13px; color: #A09889; margin-bottom: 6px; }
-  .success-email { font-size: 16px; font-weight: 600; color: #5C7A52; text-decoration: none; letter-spacing: 0.3px; }
+  .success-email { font-size: 16px; font-weight: 600; color: #7A5C9E; text-decoration: none; letter-spacing: 0.3px; }
   .success-email:hover { text-decoration: underline; }
   .success-tip { font-size: 12px; color: #B0A898; margin-top: 4px; }
 
@@ -188,10 +188,10 @@
     background: #F7F4EF; border: 1px solid #E8E4DC; border-radius: 14px;
     padding: 20px; margin-top: 16px;
   }
-  .preview-card h3 { font-size: 15px; color: #5C7A52; margin-bottom: 12px; }
+  .preview-card h3 { font-size: 15px; color: #7A5C9E; margin-bottom: 12px; }
   .preview-tag {
     display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px;
-    background: #E8F0E4; color: #5C7A52; margin: 2px;
+    background: #F3EEF8; color: #7A5C9E; margin: 2px;
   }
   .preview-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #F0ECE5; }
   .preview-row:last-child { border-bottom: none; }
@@ -203,7 +203,7 @@
     display: inline-block; width: 8px; height: 8px; border-radius: 50%;
     margin-right: 6px; vertical-align: middle;
   }
-  .status-dot.online { background: #5C7A52; }
+  .status-dot.online { background: #7A5C9E; }
   .status-dot.offline { background: #D5D0C8; }
 
   @media (max-width: 374px) {
@@ -221,8 +221,8 @@
   .panel-identity {
     margin: -4px 0 14px;
     padding: 10px 12px;
-    background: #F0F7EC;
-    border: 1px solid #C8DCC0;
+    background: #F3EEF8;
+    border: 1px solid #C9BED8;
     border-radius: 10px;
     color: #4A6741;
     font-size: 13px;
@@ -242,11 +242,11 @@
     border: none; background: transparent; color: #A09889; cursor: pointer;
     transition: all 0.2s; font-family: inherit; position: relative;
   }
-  .panel-tab:hover { color: #5C7A52; }
-  .panel-tab.active { color: #5C7A52; font-weight: 600; }
+  .panel-tab:hover { color: #7A5C9E; }
+  .panel-tab.active { color: #7A5C9E; font-weight: 600; }
   .panel-tab.active::after {
     content: ''; position: absolute; bottom: -10px; left: 0; right: 0;
-    height: 3px; background: #5C7A52; border-radius: 2px;
+    height: 3px; background: #7A5C9E; border-radius: 2px;
   }
   /* 已通过来访卡片 */
   .client-card {
@@ -265,8 +265,8 @@
   .request-card .req-meta { font-size: 12px; color: #6B635A; margin-top: 4px; line-height: 1.6; }
   .request-card .req-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
   .req-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; text-decoration: none; display: inline-block; }
-  .req-btn-primary { background: #5C7A52; color: #fff; }
-  .req-btn-outline { background: #fff; color: #5C7A52; border: 1px solid #5C7A52; }
+  .req-btn-primary { background: #7A5C9E; color: #fff; }
+  .req-btn-outline { background: #fff; color: #7A5C9E; border: 1px solid #7A5C9E; }
   .req-btn-blue { background: #CFE2FF; color: #0A58CA; }
   .req-btn-approve { background: #D4EDDA; color: #155724; border: 1px solid #C3E6CB; }
   .req-btn-approve:hover { background: #C3E6CB; }
@@ -280,7 +280,7 @@
     margin-top: 8px; border-radius: 8px; padding: 8px 12px;
     font-size: 12px; line-height: 1.7; font-weight: 600;
   }
-  .crisis-banner.safe { background: #F0F7EC; border: 1px solid #C8DCC0; color: #3D6B34; }
+  .crisis-banner.safe { background: #F3EEF8; border: 1px solid #C9BED8; color: #3D6B34; }
   .crisis-banner.medium { background: #FFF8E1; border: 1px solid #F0D48B; color: #856404; }
   .crisis-banner.high { background: #FDECEC; border: 1px solid #F3B3B3; color: #A32D2D; }
   .req-issues { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
@@ -294,7 +294,7 @@
   .req-description { margin-top: 8px; font-size: 12px; color: #5F5E5A; background: #F7F4EF; padding: 8px 10px; border-radius: 8px; line-height: 1.6; max-height: 100px; overflow-y: auto; }
   .req-prefs { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
   .req-pref-tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; background: #EDE8E0; color: #5F5E5A; }
-  .req-cnip { margin-top: 6px; font-size: 11px; color: #5C7A52; background: #EDF5E9; padding: 4px 8px; border-radius: 6px; }
+  .req-cnip { margin-top: 6px; font-size: 11px; color: #7A5C9E; background: #EDF5E9; padding: 4px 8px; border-radius: 6px; }
   .assessment-detail {
     display: none; margin-top: 12px; padding: 12px;
     background: #fff; border: 1px solid #E8E4DC; border-radius: 10px;
@@ -305,7 +305,7 @@
   .detail-title { font-size: 13px; font-weight: 700; color: #3D3831; margin-bottom: 8px; }
   .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .detail-item { background: #F7F4EF; border-radius: 8px; padding: 8px 10px; min-height: 48px; }
-  .detail-item.crisis-safe { background: #F0F7EC; border: 1px solid #C8DCC0; }
+  .detail-item.crisis-safe { background: #F3EEF8; border: 1px solid #C9BED8; }
   .detail-item.crisis-medium { background: #FFF8E1; border: 1px solid #F0D48B; }
   .detail-item.crisis-high { background: #FDECEC; border: 1px solid #F3B3B3; }
   .detail-label { font-size: 11px; color: #A09889; margin-bottom: 2px; }
@@ -317,7 +317,7 @@
   .detail-item.crisis-safe .detail-label,
   .detail-item.crisis-safe .detail-value { color: #3D6B34; }
   .detail-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .detail-chip { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 11px; background: #E8F0E4; color: #3D6B34; }
+  .detail-chip { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 11px; background: #F3EEF8; color: #3D6B34; }
   .detail-chip.warn { background: #FFF3CD; color: #856404; }
   .detail-chip.danger { background: #F8D7DA; color: #721C24; }
   .detail-text { font-size: 12px; color: #5F5E5A; background: #F7F4EF; padding: 10px 12px; border-radius: 8px; line-height: 1.7; white-space: pre-wrap; }
@@ -325,24 +325,24 @@
     position: relative; padding: 12px; border: 1px solid #D8D2C8;
     border-radius: 10px; background: #fff; margin-bottom: 8px;
   }
-  .detail-referral-card.top { border-color: #5C7A52; box-shadow: inset 3px 0 0 #5C7A52; }
+  .detail-referral-card.top { border-color: #7A5C9E; box-shadow: inset 3px 0 0 #7A5C9E; }
   .detail-referral-card h4 { font-size: 13px; color: #3D3831; margin: 0 72px 4px 0; }
   .detail-referral-card p { font-size: 12px; color: #6B635A; line-height: 1.7; margin: 0 0 8px; }
   .detail-referral-badge {
     position: absolute; top: 10px; right: 10px; padding: 2px 8px;
     border-radius: 10px; font-size: 10px; font-weight: 700;
   }
-  .detail-referral-badge.green { background: #E8F0E4; color: #3D6B34; }
+  .detail-referral-badge.green { background: #F3EEF8; color: #3D6B34; }
   .detail-referral-badge.amber { background: #FFF3CD; color: #856404; }
   .detail-referral-badge.red { background: #F8D7DA; color: #721C24; }
   .detail-counselor-card {
     border: 1px solid #E8E4DC; border-radius: 10px; padding: 12px;
     margin-bottom: 8px; background: #fff;
   }
-  .detail-counselor-card.current { border-color: #5C7A52; box-shadow: inset 3px 0 0 #5C7A52; }
+  .detail-counselor-card.current { border-color: #7A5C9E; box-shadow: inset 3px 0 0 #7A5C9E; }
   .detail-counselor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
   .detail-counselor-name { font-size: 14px; font-weight: 700; color: #3D3831; }
-  .detail-match-score { flex-shrink: 0; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #F0F7EC; color: #5C7A52; font-weight: 700; }
+  .detail-match-score { flex-shrink: 0; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #F3EEF8; color: #7A5C9E; font-weight: 700; }
   .detail-counselor-meta { font-size: 12px; color: #6B635A; line-height: 1.7; }
   .detail-loading { padding: 12px; color: #A09889; font-size: 12px; text-align: center; background: #F7F4EF; border-radius: 8px; }
   @media (max-width: 560px) {
@@ -350,14 +350,14 @@
   }
   .panel-empty { text-align: center; padding: 24px; color: #A09889; font-size: 13px; }
   .panel-loading { text-align: center; padding: 24px; color: #A09889; }
-  .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #E8E4DC; border-top-color: #5C7A52; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #E8E4DC; border-top-color: #7A5C9E; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .panel-login { text-align: center; padding: 20px; }
   .panel-login input { padding: 10px 14px; border: 1px solid #D8D2C8; border-radius: 8px; font-size: 14px; width: 100%; max-width: 300px; margin-bottom: 10px; }
   /* 面板内编辑档案 */
   #panel-edit { display: none; max-height: 65vh; overflow-y: auto; padding-right: 4px; }
   .pe-section { margin-bottom: 16px; }
-  .pe-section-title { font-size: 13px; font-weight: 600; color: #5C7A52; margin-bottom: 8px; border-bottom: 1px solid #E8E4DC; padding-bottom: 4px; }
+  .pe-section-title { font-size: 13px; font-weight: 600; color: #7A5C9E; margin-bottom: 8px; border-bottom: 1px solid #E8E4DC; padding-bottom: 4px; }
   .pe-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .pe-field { flex: 1; min-width: 140px; }
   .pe-field label { display: block; font-size: 12px; color: #888; margin-bottom: 3px; }
@@ -365,19 +365,19 @@
   .pe-field textarea { min-height: 60px; resize: vertical; }
   .pe-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .pe-chip { padding: 4px 10px; border: 1px solid #D8D2C8; border-radius: 14px; font-size: 11px; cursor: pointer; background: #fff; color: #555; transition: all 0.15s; user-select: none; white-space: nowrap; }
-  .pe-chip.selected { background: #5C7A52; color: #fff; border-color: #5C7A52; }
+  .pe-chip.selected { background: #7A5C9E; color: #fff; border-color: #7A5C9E; }
   .pe-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; padding-top: 12px; border-top: 1px solid #E8E4DC; }
-  .pe-save { padding: 8px 24px; background: #5C7A52; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .pe-save { padding: 8px 24px; background: #7A5C9E; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: inherit; }
   .pe-cancel { padding: 8px 20px; background: #fff; color: #888; border: 1px solid #D8D2C8; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: inherit; }
   .pe-saving { opacity: 0.6; pointer-events: none; }
-  .pe-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #5C7A52; color: #fff; padding: 10px 24px; border-radius: 8px; font-size: 13px; z-index: 9999; animation: peFadeIn 0.3s; }
+  .pe-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #7A5C9E; color: #fff; padding: 10px 24px; border-radius: 8px; font-size: 13px; z-index: 9999; animation: peFadeIn 0.3s; }
   @keyframes peFadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
 </style>
 </head>
 <body>
 
 <div class="page-header">
-  <a href="index.html" style="color:#5C7A52;font-size:13px;text-decoration:none;opacity:0.7;flex-shrink:0">← 返回首页</a>
+  <a href="index.html" style="color:#7A5C9E;font-size:13px;text-decoration:none;opacity:0.7;flex-shrink:0">← 返回首页</a>
   <div class="logo-wrap">
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
       <ellipse cx="24" cy="22" rx="18" ry="14" fill="#5B8FC9"/>
@@ -415,7 +415,7 @@
     <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px">
       <div id="wx-bind-qr" style="width:150px;height:150px;border:1px solid #E8E4DC;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#FAF9F6;color:#A09889;font-size:13px;padding:8px;box-sizing:border-box;line-height:1.6;text-align:center;flex-shrink:0">二维码生成中…</div>
       <div style="flex:1;min-width:200px">
-        <p id="wx-bind-status" style="font-size:14px;color:#5A6B52;margin:0 0 8px">等待扫码…</p>
+        <p id="wx-bind-status" style="font-size:14px;color:#5D4378;margin:0 0 8px">等待扫码…</p>
         <p style="font-size:12px;color:#A09889;margin:0;line-height:1.7">扫码后请点「关注」。绑定成功后这里会显示 ✓，然后继续填写下方档案。</p>
       </div>
     </div>
@@ -520,7 +520,7 @@
     <div class="card">
       <p class="card-title">资质与基本信息</p>
       <p class="card-sub">这些信息用于来访者的初步筛选，确保匹配的来访者满足最低资质要求</p>
-      <div style="background:#F0F7EC;border:1px solid #C8DCC0;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#5A6B52;line-height:1.8">
+      <div style="background:#F3EEF8;border:1px solid #C9BED8;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#5D4378;line-height:1.8">
         <p style="font-weight:600;margin-bottom:6px;color:#3D4D35">📋 信息填写说明</p>
         <p>您填写的所有信息将仅用于<strong>来访者匹配推荐</strong>和<strong>联络对接</strong>，系统严格保密，不会出售或用于其他商业用途。</p>
         <p style="margin-top:8px">请<strong>至少公开一种联络方式</strong>（微信/手机/邮箱），让匹配成功的来访者可以主动联系到您。</p>
@@ -1064,8 +1064,8 @@
       <hr class="divider">
 
       <!-- C-NIP 咨询风格偏好（基于 Cooper-Norcross 偏好问卷） -->
-      <div style="padding:14px 16px;background:linear-gradient(135deg,#F0F7EC 0%,#E8F0E4 100%);border:1px solid #C8DCC0;border-radius:10px;margin-bottom:16px">
-        <div style="font-size:14px;font-weight:600;color:#5C7A52;margin-bottom:4px">🎨 咨询风格画像 <span style="font-size:11px;font-weight:400;color:#7A8B72">（选填 · 基于C-NIP循证工具 · 帮助来访者匹配风格契合的咨询师）</span></div>
+      <div style="padding:14px 16px;background:linear-gradient(135deg,#F3EEF8 0%,#F3EEF8 100%);border:1px solid #C9BED8;border-radius:10px;margin-bottom:16px">
+        <div style="font-size:14px;font-weight:600;color:#7A5C9E;margin-bottom:4px">🎨 咨询风格画像 <span style="font-size:11px;font-weight:400;color:#8B7BA3">（选填 · 基于C-NIP循证工具 · 帮助来访者匹配风格契合的咨询师）</span></div>
         <div style="font-size:12px;color:#7A9170;margin-bottom:12px">多选：请选择您在咨询中通常会使用的风格，来访者将根据这些信息进行匹配</div>
 
         <div class="form-row" style="margin-bottom:12px">
@@ -1128,7 +1128,7 @@
       <!-- 公益咨询服务意愿 -->
       <div class="form-row">
         <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:14px 16px;background:#f4f9f2;border-radius:10px;border:1px solid #c8ddc2;">
-          <input type="checkbox" id="c_public_welfare" onchange="toggleWelfareFee('c_')" style="width:18px;height:18px;margin-top:2px;accent-color:#5C7A52;flex-shrink:0;">
+          <input type="checkbox" id="c_public_welfare" onchange="toggleWelfareFee('c_')" style="width:18px;height:18px;margin-top:2px;accent-color:#7A5C9E;flex-shrink:0;">
           <div>
             <span style="font-size:14px;font-weight:600;color:#3d5c35;">愿意参与公益咨询服务</span>
             <div style="font-size:12px;color:#7a9170;margin-top:4px;line-height:1.7;">
@@ -1199,7 +1199,7 @@
         <p style="font-size:11px;color:#8A9BB5;margin-top:8px">此链接可随时通过编辑链接页面访问，也可收藏保存</p>
       </div>
       <div style="margin-top:20px;text-align:center">
-        <a href="index.html" class="btn" style="display:inline-block;padding:10px 24px;background:#5C7A52;color:#fff;border-radius:8px;text-decoration:none;font-size:14px">返回小平菇首页</a>
+        <a href="index.html" class="btn" style="display:inline-block;padding:10px 24px;background:#7A5C9E;color:#fff;border-radius:8px;text-decoration:none;font-size:14px">返回小平菇首页</a>
       </div>
       <div id="login_code_wrap" style="margin-top:20px;padding:16px;background:#FFF8EC;border:1px solid #F0D9A8;border-radius:10px;display:none;text-align:left">
         <p style="font-size:13px;color:#8A6D1F;margin-bottom:8px;line-height:1.7">
@@ -1211,19 +1211,19 @@
           <button type="button" class="btn btn-outline" style="padding:8px 16px;font-size:13px;white-space:nowrap" onclick="copyLoginCode()">复制短登录码</button>
         </div>
       </div>
-      <div id="approach_evidence_wrap" style="margin-top:20px;padding:16px;background:#F0F7EC;border:1px solid #C8DCC0;border-radius:10px;display:none;text-align:left">
-        <p style="font-size:13px;color:#5A6B52;margin-bottom:8px;line-height:1.7">
+      <div id="approach_evidence_wrap" style="margin-top:20px;padding:16px;background:#F3EEF8;border:1px solid #C9BED8;border-radius:10px;display:none;text-align:left">
+        <p style="font-size:13px;color:#5D4378;margin-bottom:8px;line-height:1.7">
           🏷️ <strong>流派受训证明已提交审核</strong><br>
-          <span style="font-size:12px;color:#7A8B72">您为 <span id="approach_evidence_count">0</span> 个咨询流派上传了受训证明，平台将逐流派审核；审核通过后，该流派标签才会在来访者匹配中生效。审核期间不影响档案其他信息展示，进度可在「咨询师工作台 → 编辑档案」查看。</span>
+          <span style="font-size:12px;color:#8B7BA3">您为 <span id="approach_evidence_count">0</span> 个咨询流派上传了受训证明，平台将逐流派审核；审核通过后，该流派标签才会在来访者匹配中生效。审核期间不影响档案其他信息展示，进度可在「咨询师工作台 → 编辑档案」查看。</span>
         </p>
       </div>
-      <div id="edit_link_wrap" style="margin-top:20px;padding:16px;background:#F0F7EC;border:1px solid #C8DCC0;border-radius:10px;display:none;text-align:left">
-        <p style="font-size:13px;color:#5A6B52;margin-bottom:8px;line-height:1.7">
+      <div id="edit_link_wrap" style="margin-top:20px;padding:16px;background:#F3EEF8;border:1px solid #C9BED8;border-radius:10px;display:none;text-align:left">
+        <p style="font-size:13px;color:#5D4378;margin-bottom:8px;line-height:1.7">
           📝 <strong>您的专属编辑链接</strong><br>
-          <span style="font-size:12px;color:#7A8B72">请收藏保存此链接，这是您未来修改档案的唯一方式。如链接丢失，需联系管理员。</span>
+          <span style="font-size:12px;color:#8B7BA3">请收藏保存此链接，这是您未来修改档案的唯一方式。如链接丢失，需联系管理员。</span>
         </p>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <input type="text" id="edit_link_input" style="flex:1;padding:8px 12px;font-size:12px;border:1px solid #C8DCC0;border-radius:8px;background:#fff;color:#5A6B52;min-width:0;overflow:hidden;text-overflow:ellipsis" readonly>
+          <input type="text" id="edit_link_input" style="flex:1;padding:8px 12px;font-size:12px;border:1px solid #C9BED8;border-radius:8px;background:#fff;color:#5D4378;min-width:0;overflow:hidden;text-overflow:ellipsis" readonly>
           <button type="button" class="btn btn-outline" style="padding:8px 16px;font-size:13px;white-space:nowrap" onclick="copyEditLink()">复制链接</button>
         </div>
       </div>
@@ -1253,7 +1253,7 @@
         <!-- 基本信息 -->
         <div class="pe-section">
           <div class="pe-section-title">基本信息</div>
-          <div id="pe_credential_note" style="background:#F0F7EC;border:1px solid #C8DCC0;border-radius:8px;padding:10px 12px;font-size:12px;color:#5A6B52;line-height:1.7;margin-bottom:12px">资质与认证信息（主资质、附加资质、专项认证、执业证号、证书照片、学历学位证书照片、流派受训证明）可随时更新，保存后平台会在 1–2 个工作日内复核；复核期间不影响你现有的匹配与接单。</div>
+          <div id="pe_credential_note" style="background:#F3EEF8;border:1px solid #C9BED8;border-radius:8px;padding:10px 12px;font-size:12px;color:#5D4378;line-height:1.7;margin-bottom:12px">资质与认证信息（主资质、附加资质、专项认证、执业证号、证书照片、学历学位证书照片、流派受训证明）可随时更新，保存后平台会在 1–2 个工作日内复核；复核期间不影响你现有的匹配与接单。</div>
           <div class="pe-row">
             <div class="pe-field"><label>姓名</label><input type="text" id="pe_name" readonly style="background:#f5f2ef;color:#8B7E6B;cursor:not-allowed;border-color:#E3DDD4;" title="姓名不可修改，须与执业证一致"></div>
             <div class="pe-field"><label>性别</label><select id="pe_gender"><option value="">请选择</option><option value="male">男</option><option value="female">女</option><option value="ta">TA</option><option value="other">其他/不便透露</option></select></div>
@@ -1368,7 +1368,7 @@
           <div class="pe-field" style="margin-top:6px"><label>可预约时段</label><textarea id="pe_slots" style="width:100%;padding:8px 10px;border:1px solid #D8D2C8;border-radius:6px;font-size:13px;min-height:50px;resize:vertical;font-family:inherit;box-sizing:border-box;" placeholder="如：工作日白天(9:00-17:00)、周二四晚间(19:00-21:00)、周末上午"></textarea></div>
           <div class="pe-field" style="margin-top:10px">
             <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 12px;background:#f4f9f2;border-radius:10px;border:1px solid #c8ddc2;">
-              <input type="checkbox" id="pe_public_welfare" onchange="toggleWelfareFee('pe_')" style="width:18px;height:18px;margin-top:2px;accent-color:#5C7A52;flex-shrink:0;">
+              <input type="checkbox" id="pe_public_welfare" onchange="toggleWelfareFee('pe_')" style="width:18px;height:18px;margin-top:2px;accent-color:#7A5C9E;flex-shrink:0;">
               <span style="font-size:13px;color:#3d5c35;">愿意参与公益咨询服务</span>
             </label>
           </div>
@@ -1424,11 +1424,11 @@
     <div style="display:flex;gap:10px;justify-content:center;margin-bottom:10px;">
       <input type="text" id="captcha-input" inputmode="numeric" autocomplete="off" placeholder="请输入答案"
         style="width:120px;padding:10px 14px;border:1.5px solid #E8E4DC;border-radius:10px;font-size:16px;text-align:center;outline:none;transition:border-color 0.2s;"
-        onfocus="this.style.borderColor='#5C7A52'" onblur="this.style.borderColor='#E8E4DC'" />
-      <button onclick="verifyCaptcha()" style="padding:10px 20px;background:#5C7A52;color:#fff;border:none;border-radius:10px;font-size:15px;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#4a6542'" onmouseout="this.style.background='#5C7A52'">验证</button>
+        onfocus="this.style.borderColor='#7A5C9E'" onblur="this.style.borderColor='#E8E4DC'" />
+      <button onclick="verifyCaptcha()" style="padding:10px 20px;background:#7A5C9E;color:#fff;border:none;border-radius:10px;font-size:15px;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#4a6542'" onmouseout="this.style.background='#7A5C9E'">验证</button>
     </div>
     <p style="font-size:12px;color:#A09889;" id="captcha-hint">计算结果并输入</p>
-    <a href="javascript:void(0)" onclick="generateCaptcha()" style="font-size:12px;color:#5C7A52;text-decoration:underline;margin-top:8px;display:inline-block;">换一题</a>
+    <a href="javascript:void(0)" onclick="generateCaptcha()" style="font-size:12px;color:#7A5C9E;text-decoration:underline;margin-top:8px;display:inline-block;">换一题</a>
   </div>
 </div>
 
@@ -1709,7 +1709,7 @@ function createEvidenceView(opts) {
         + '<span class="ev-name">' + esc(a) + '</span>'
         + badge(a)
         + (thumb ? '<img class="ev-thumb" src="' + esc(thumb) + '" referrerpolicy="no-referrer" alt="' + esc(a) + '受训证明（链接过期请重新打开档案）">'
-                 : (hasExisting ? '<span style="font-size:11px;color:#7A8B72">已上传证明</span>' : ''))
+                 : (hasExisting ? '<span style="font-size:11px;color:#8B7BA3">已上传证明</span>' : ''))
         + '<span style="flex:1"></span>'
         + '<button type="button" class="ev-btn" onclick="' + opts.pickFn + '(' + idx + ')">' + (hasExisting ? '重新上传' : '上传证明') + '</button>'
         + (entry.photo ? '<button type="button" class="ev-btn plain" onclick="' + opts.removeFn + '(' + idx + ')">移除</button>' : '')
@@ -1833,7 +1833,7 @@ function startWxBind() {
           _wxOpenid = s.openid || '';
           _wxBindToken = s.bind_token || '';
           qrBox.innerHTML = '<div style="font-size:44px">✅</div>';
-          stBox.innerHTML = '<strong style="color:#5C7A52">已绑定微信 ✓</strong> 请继续填写下方档案';
+          stBox.innerHTML = '<strong style="color:#7A5C9E">已绑定微信 ✓</strong> 请继续填写下方档案';
         }
       }).catch(function(){});
     }, 2000);
@@ -1940,7 +1940,7 @@ function renderOtherTags(type) {
   var removeFn = removeFnMap[type] || '';
   var html = '';
   list.forEach(function(v, i) {
-    html += '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 10px;border-radius:16px;background:#E8F0E4;color:#5C7A52;border:1px solid #C8DCC0">';
+    html += '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 10px;border-radius:16px;background:#F3EEF8;color:#7A5C9E;border:1px solid #C9BED8">';
     html += v + ' <button type="button" onclick="' + removeFn + '(' + i + ')" style="background:none;border:none;color:#A09889;font-size:14px;cursor:pointer;padding:0 2px;line-height:1">&times;</button>';
     html += '</span>';
   });
@@ -2342,7 +2342,7 @@ function previewAndSubmit() {
   if (d.populations.length || (d.populations_other && d.populations_other.length)) {
     html += '<div class="preview-row"><span class="preview-label">服务人群</span><span class="preview-val">';
     d.populations.forEach(function(p) { html += '<span class="preview-tag">' + p + '</span> '; });
-    if (d.populations_other) d.populations_other.forEach(function(p) { html += '<span class="preview-tag" style="background:#E8F0E4;color:#5C7A52;border:1px solid #C8DCC0">' + p + '</span> '; });
+    if (d.populations_other) d.populations_other.forEach(function(p) { html += '<span class="preview-tag" style="background:#F3EEF8;color:#7A5C9E;border:1px solid #C9BED8">' + p + '</span> '; });
     html += '</span></div>';
   }
   // 来访者偏好设置
@@ -2387,13 +2387,13 @@ function previewAndSubmit() {
     html += '<div class="preview-row"><span class="preview-label">收费档位</span><span class="preview-val">' + (levelText[d.fee_budget_level]||d.fee_budget_level) + '</span></div>';
   }
   if (d.available_slots) html += '<div class="preview-row"><span class="preview-label">可预约时段</span><span class="preview-val">' + d.available_slots + '</span></div>';
-  if (d.public_welfare) html += '<div class="preview-row"><span class="preview-label">公益服务</span><span class="preview-val"><span style="color:#5C7A52;font-weight:600;">✓ 愿意参与公益咨询服务</span></span></div>';
+  if (d.public_welfare) html += '<div class="preview-row"><span class="preview-label">公益服务</span><span class="preview-val"><span style="color:#7A5C9E;font-weight:600;">✓ 愿意参与公益咨询服务</span></span></div>';
   if (d.public_welfare_fee) html += '<div class="preview-row"><span class="preview-label">公益价格</span><span class="preview-val">' + d.public_welfare_fee + '元/次（仅你与平台可见）</span></div>';
   if (d.contact_wechat || d.contact_phone || d.contact_email) {
     html += '<div style="margin-top:8px">';
-    if (d.contact_wechat) html += '<div class="preview-row"><span class="preview-label">微信号</span><span class="preview-val">' + d.contact_wechat + (d.contact_wechat_public ? ' <span style="font-size:11px;color:#5C7A52">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
-    if (d.contact_phone) html += '<div class="preview-row"><span class="preview-label">手机号</span><span class="preview-val">' + d.contact_phone + (d.contact_phone_public ? ' <span style="font-size:11px;color:#5C7A52">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
-    if (d.contact_email) html += '<div class="preview-row"><span class="preview-label">邮箱</span><span class="preview-val">' + d.contact_email + (d.contact_email_public ? ' <span style="font-size:11px;color:#5C7A52">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
+    if (d.contact_wechat) html += '<div class="preview-row"><span class="preview-label">微信号</span><span class="preview-val">' + d.contact_wechat + (d.contact_wechat_public ? ' <span style="font-size:11px;color:#7A5C9E">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
+    if (d.contact_phone) html += '<div class="preview-row"><span class="preview-label">手机号</span><span class="preview-val">' + d.contact_phone + (d.contact_phone_public ? ' <span style="font-size:11px;color:#7A5C9E">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
+    if (d.contact_email) html += '<div class="preview-row"><span class="preview-label">邮箱</span><span class="preview-val">' + d.contact_email + (d.contact_email_public ? ' <span style="font-size:11px;color:#7A5C9E">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
     html += '</div>';
   }
   if (d.bio_full) html += '<div style="margin-top:12px;font-size:13px;color:#5F5E5A;line-height:1.8;padding-top:10px;border-top:1px solid #E8E4DC">' + d.bio_full + '</div>';
@@ -3197,7 +3197,7 @@ function renderAssessmentDetail(a, isPending) {
       ['功能受损', a.score_function], ['人际紧张', a.score_relation]
     ].forEach(function(d) {
       var val = parseInt(d[1]) || 0;
-      var color = val >= 4 ? '#C4654A' : val >= 2 ? '#B8860B' : '#5C7A52';
+      var color = val >= 4 ? '#C4654A' : val >= 2 ? '#B8860B' : '#7A5C9E';
       html += '<div class="req-score-item"><span class="req-score-label">' + d[0] + '</span>' +
         '<div class="req-score-bar"><div class="req-score-fill" style="width:' + (val / 5 * 100) + '%;background:' + color + '"></div></div>' +
         '<span class="req-score-val" style="color:' + color + '">' + val + '/5</span></div>';
@@ -3380,7 +3380,7 @@ function loadPanelRequests() {
                        (vv === 'personality' || vv === 'eating') ? '#7B3F8C;bg:#F8F0FA' :
                        (vv === 'emotion' || vv === 'somatic' || vv === 'grief') ? '#2563EB;bg:#EFF3FF' :
                        (vv === 'sexual') ? '#D94680;bg:#FFF0F5' :
-                       (vv === 'workplace' || vv === 'family') ? '#B8860B;bg:#FFF8EB' : '#5C7A52;bg:#EDF5E9';
+                       (vv === 'workplace' || vv === 'family') ? '#B8860B;bg:#FFF8EB' : '#7A5C9E;bg:#EDF5E9';
               var parts = ci.split(';bg:');
               html += '<span class="req-issue-tag" style="background:' + parts[1] + ';color:' + parts[0] + '">' + esc(issueMap[vv] || vv) + '</span>';
             });
@@ -3637,7 +3637,7 @@ function loadCounselorProfile() {
     var _cu = d.credential_updated_at || d.updated_at;
     if (_note && _cu) {
       _note.innerHTML = '资质与认证信息（主资质、附加资质、专项认证、执业证号、证书照片、学历学位证书照片、伦理培训证明材料）可随时更新，保存后平台会在 1–2 个工作日内复核；复核期间不影响你现有的匹配与接单。' +
-        '<br><span style="color:#7A8B72">上次资质更新：' + String(_cu).replace('T', ' ').slice(0, 16) + '</span>';
+        '<br><span style="color:#8B7BA3">上次资质更新：' + String(_cu).replace('T', ' ').slice(0, 16) + '</span>';
     }
     document.getElementById('pe_supervisor_level').value = d.supervisor_level || '';
     document.getElementById('pe_supervisor_cert').value = d.supervisor_cert || '';
