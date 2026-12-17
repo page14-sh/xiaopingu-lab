@@ -1,11 +1,11 @@
 /* 小平菇 · 四评　共享样式
- * 品牌：暖绿 #5C7A52 / 暖白底 #FAF9F6 / PingFang SC
+ * 品牌：薰衣草紫 #7A5C9E / 深紫 #5D4378 / 浅紫底 #F3EEF8 / 暖白底 #FAF9F6 / PingFang SC
  */
 :root{
-  --green:#5C7A52; --green-d:#46603E; --green-l:#EDF2E9;
+  --green:#7A5C9E; --green-d:#5D4378; --green-l:#F3EEF8;
   --bg:#FAF9F6; --card:#FFFFFF; --line:#E6E3DC;
   --ink:#2E2E2C; --ink-2:#6B6B66; --ink-3:#9A9A93;
-  --warn:#C98A3C; --urgent:#B4543F; --info:#5C7A52;
+  --warn:#C98A3C; --urgent:#B4543F; --info:#7A5C9E;
   --r:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -76,7 +76,7 @@ textarea{min-height:96px;resize:vertical}
 .opt.on{border-color:var(--green);background:var(--green-l);color:var(--green-d);font-weight:600}
 
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--green-l);color:var(--green-d)}
-.tag.L1{background:#EAF0E5;color:#5C7A52}
+.tag.L1{background:#F3EEF8;color:#7A5C9E}
 .tag.L2{background:#F6EBD9;color:#8A5E22}
 .tag.L3{background:#F7E2DC;color:#8E3F2C}
 .tag.risk{background:#F7E2DC;color:#8E3F2C}
