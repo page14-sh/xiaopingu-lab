@@ -56,3 +56,34 @@ test('operations board is admin-only and counts all statuses without exposing an
  assert.equal((await f.request('/v1/xg/portal/board',null,i.principal)).status,403);assert.equal((await f.request('/v1/xg/portal/board',null,counselor)).status,403);
  const r=await f.request('/v1/xg/portal/board',null,admin);assert.equal(r.status,200);assert.equal(r.output.overview.events_total,3);assert.equal(r.output.cases[0].card_submitted,1);assert.equal(r.output.cases[0].card_abandoned,1);assert.equal(r.output.cases[0].counselor_name,'Synthetic counselor');assert.doesNotMatch(JSON.stringify(r.output),/raw_answers|do-not-expose|credential/);
 });
+
+test('match feedback: visitor/counselor each submit once; counselor sees summary, admin sees raw',async()=>{
+ const f=fixture(),i=await intake(f),cid=randomUUID();await f.portal.createCounselor({id:cid,name:'Synthetic counselor',is_active:true,review_status:'approved'});
+ const pending=await f.portal.patchIntake(i.row,{match_request_cid:cid},{role:'visitor',principal:i.principal});
+ const counselor={role:'counselor',subject:cid,aud:'xg-assessment',auth_method:'counselor-edit',demo:false,exp:Date.now()+60000};
+ const approved=await f.portal.patchIntake(pending,{match_request_status:'approved'},{role:'counselor',principal:counselor});
+ const admin={role:'admin',subject:'admin',aud:'xg-assessment',auth_method:'admin-password',demo:false,exp:Date.now()+60000};
+ const mid=approved.match_id;
+ // 来访提交（fit/yes + note）
+ const v=await f.request('/v1/xg/portal/match-feedback',{match_id:mid,match_fit:'fit',will_continue:'yes',note:'方向对得上'},i.principal);
+ assert.equal(v.status,201);
+ // 重复提交被拒
+ assert.equal((await f.request('/v1/xg/portal/match-feedback',{match_id:mid,match_fit:'partial',will_continue:'unsure',note:'x'},i.principal)).status,409);
+ // 咨询师提交（demand_fit/accept + note）
+ const c=await f.request('/v1/xg/portal/match-feedback',{match_id:mid,demand_fit:'fit',willing_accept:'yes',note:'诉求匹配'},counselor);
+ assert.equal(c.status,201);
+ // 来访读：只能看到自己那侧原始
+ const vRead=await f.request('/v1/xg/portal/match-feedback?match_id='+mid,null,i.principal);
+ assert.equal(vRead.status,200);assert.equal(vRead.output.visitor.match_fit,'fit');assert.equal(vRead.output.counselor,undefined);
+ // 咨询师读：只见来访侧汇总，不见 note 原文，也不见咨询师侧原文
+ const cRead=await f.request('/v1/xg/portal/match-feedback?match_id='+mid,null,counselor);
+ assert.equal(cRead.status,200);assert.equal(cRead.output.visitor_summary.match_fit,'fit');assert.equal(cRead.output.visitor_summary.has_note,true);assert.equal(cRead.output.visitor_summary.note,undefined);assert.equal(cRead.output.counselor,undefined);
+ // admin 读：两侧完整原文（不脱敏）
+ const aRead=await f.request('/v1/xg/portal/match-feedback?match_id='+mid,null,admin);
+ assert.equal(aRead.status,200);assert.equal(aRead.output.counselor.note,'诉求匹配');assert.equal(aRead.output.visitor.note,'方向对得上');
+ // admin 汇总：来访侧归类 + 咨询师侧完整列表
+ const sum=await f.request('/v1/xg/portal/match-feedback/summary',null,admin);
+ assert.equal(sum.status,200);assert.equal(sum.output.visitor_stats.fit,1);assert.equal(sum.output.counselor_stats.fit,1);assert.equal(sum.output.items.length,1);assert.equal(sum.output.items[0].counselor.note,'诉求匹配');
+ // 非 admin 不能读汇总
+ assert.equal((await f.request('/v1/xg/portal/match-feedback/summary',null,counselor)).status,403);
+});

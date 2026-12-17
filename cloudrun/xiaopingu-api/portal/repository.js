@@ -77,12 +77,13 @@ function createPortalRepository(db,source,{identity,assessment,consent,provenanc
  async function context(principal,id){await member(principal);requireId(id,'assessment_id');const a=await source.get('assessments',id);if(!a)throw new AssessmentError('XG_NOT_FOUND','初评不存在',404);if(principal.role==='visitor'&&a.visitor_user_id!==principal.subject)deny();if(principal.role==='counselor'&&a.match_request_cid!==principal.subject)deny();const match=a.match_id?await assessment.getMatch(a.match_id):null;if(match)authorizeMatch(principal,match);return {assessment_id:id,match_id:match?.match_id||null,visitor_id:a.visitor_user_id,counselor_id:match?.counselor_id||a.match_request_cid||null,session_no:Math.max(1,match?.last_session_no||0),historical_only:!match};}
  const appointments=require('./appointments').createAppointments({source,scan});
  const access=require('./counselor-access').createCounselorAccess({source,directory:()=>scan('counselors',{},2000,{id:true,contact_phone:true,is_demo:true,is_active:true,review_status:true})});
+ const matchFeedback=require('./match-feedback').createMatchFeedback({db,source,assessment});
  async function capabilityVisitor(assessmentId, capability) {
   if(!UUID.test(assessmentId||'')||!equal(capability||'',assessmentId))deny('评估凭证无效');
   const intake=await source.get('assessments',assessmentId),owner=await source.get(C.intakes,assessmentId);
   if(!intake||!owner||intake.view_token!==capability)deny('评估凭证无效');
   return {role:'visitor',subject:owner.visitor_id,auth_method:'intake-receipt',aud:'xg-assessment',demo:false,exp:Date.now()+60000};
  }
- return {access,appointments,capabilityVisitor,db,source,scan,member,receipt,historyReceipt,createCounselor,patchCounselor,createIntake,patchIntake,cases,board,context,identity,assessment,consent,provenance};
+ return {access,appointments,matchFeedback,capabilityVisitor,db,source,scan,member,receipt,historyReceipt,createCounselor,patchCounselor,createIntake,patchIntake,cases,board,context,identity,assessment,consent,provenance};
 }
 module.exports={createPortalRepository,UUID,vid};

@@ -49,7 +49,8 @@ const COLLECTIONS = Object.freeze({
   notificationRecipients: 'xg_notification_recipients',
   notificationAudit: 'xg_notification_audit',
   notificationBridge: 'xg_notification_bridge',
-  alertActions: 'xg_alert_actions'
+  alertActions: 'xg_alert_actions',
+  matchFeedback: 'xg_match_feedback'
 });
 
 const SCALES = Object.freeze({

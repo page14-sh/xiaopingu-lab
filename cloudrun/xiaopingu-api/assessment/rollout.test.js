@@ -228,8 +228,8 @@ test('T15 HTTP enforces admin rollout, own-cycle inbox, case fields, query bound
   for (const patch of [{ safety_always_on: false }, { enable_l3: true }, { enable_reminder: 'true' }, { enable_reminder: true, published_by: 'fake' }]) {
     assert.equal((await request('/admin/rollout', actor('admin'), 'POST', { expected_revision: 0, reason: 'test', ...patch })).status, 400);
   }
-  const updated = await request('/admin/rollout', actor('admin'), 'POST', { expected_revision: 0, reason: 'test', enable_reminder: true, enable_cst: true });
-  assert.equal(updated.status, 200); assert.equal(updated.body.updated_by, 'admin');
+  const updated = await request('/admin/rollout', actor('admin'), 'POST', { expected_revision: 0, reason: 'test', enable_reminder: true, enable_cst: true, xunzheng_phase: 'phase2' });
+  assert.equal(updated.status, 200); assert.equal(updated.body.updated_by, 'admin'); assert.equal(updated.body.xunzheng_phase, 'phase2');
   const inbox = await request('/counselor/inbox?match_id=case', actor()); assert.equal(inbox.status, 200); assert.equal(inbox.cache, 'no-store');
   assert.ok(inbox.body.items.some((i) => i.alert_level === 'L2'));
   assert.equal('total' in inbox.body, false);
@@ -248,4 +248,35 @@ test('T15 HTTP enforces admin rollout, own-cycle inbox, case fields, query bound
   await f.configure({ collection_paused: true });
   const prompts = await request('/prompts/next?match_id=case', actor('visitor')); assert.equal(prompts.status, 200); assert.deepEqual(prompts.body, { prompts: [] });
   assert.equal((await request('/admin/rollout', actor('admin'), 'DELETE')).status, 405);
+});
+
+test('T16 xunzheng phase1 blocks process endpoints for real visitor/counselor, allows admin and matching', async (t) => {
+  const f = await fixture(); await f.card(S.baseline, 0, 7, { d1: 2 }); await f.card(S.state, 2, 6);
+  const secret = 't16-http-test';
+  const store = { assessment: f.repo, consent: f.consent, lifecycle: f.flow, identity: createIdentityRepository(f.db),
+    async list() { return []; }, async findById(_table, id) { return { id, is_active: true, review_status: 'approved' }; } };
+  const server = http.createServer(createRequestHandler({ store, sessionSecret: secret }));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve)); t.after(() => new Promise((resolve) => server.close(resolve)));
+  async function request(path, who = actor('admin'), method = 'GET', body) {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/v1/xg${path}`, { method,
+      headers: { 'content-type': 'application/json', ...(who ? { authorization: `Bearer ${signSession(who, secret)}` } : {}) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    return { status: response.status, body: await response.json() };
+  }
+  // 切到 phase1
+  const phase1 = await request('/admin/rollout', actor('admin'), 'POST', { expected_revision: 0, reason: '试跑一阶段', xunzheng_phase: 'phase1' });
+  assert.equal(phase1.status, 200); assert.equal(phase1.body.xunzheng_phase, 'phase1');
+  // 真实来访/咨询师访问过程端点 → 403
+  for (const p of ['/trend?match_id=case', '/person-compare?match_id=case', '/prompts/next?match_id=case']) {
+    assert.equal((await request(p, actor('visitor'))).status, 403, p + ' visitor');
+    assert.equal((await request(p, actor('counselor'))).status, 403, p + ' counselor');
+  }
+  // admin 放行
+  assert.equal((await request('/admin/rollout')).status, 200);
+  // 匹配供需端点不受影响：me / intakes 等仍可用
+  const me = await request('/me', actor('counselor')); assert.equal(me.status, 200); assert.equal(me.body.xunzheng_phase, 'phase1');
+  // 切回 phase2 后恢复
+  const phase2 = await request('/admin/rollout', actor('admin'), 'POST', { expected_revision: 1, reason: '二阶段', xunzheng_phase: 'phase2' });
+  assert.equal(phase2.status, 200); assert.equal(phase2.body.xunzheng_phase, 'phase2');
+  const me2 = await request('/me', actor('counselor')); assert.equal(me2.status, 200); assert.equal(me2.body.xunzheng_phase, 'phase2');
 });
