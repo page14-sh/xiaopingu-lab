@@ -227,13 +227,16 @@ const COUNSELOR_PATCH_FIELDS = [
   'cnip_stance', 'cnip_homework', 'cnip_relational', 'public_welfare', 'public_welfare_fee',
   'photo_daily', 'photo_license', 'photo_diploma', 'photo_ethics',
   // 资质与认证：咨询师可随时自行更新（平台复核后生效，审核状态不变、不影响现有匹配）
-  'gender', 'supervisor_cert', 'license_number', 'extra_credentials', 'extra_credentials_other',
+  'gender', 'supervisor_level', 'supervisor_cert', 'license_number', 'extra_credentials', 'extra_credentials_other',
   'certifications_other', 'approaches_other', 'specialties_other', 'populations_other',
   'personal_therapy_status', 'therapy_cert', 'gender_identity_friendly',
   'contact_wechat', 'contact_wechat_public', 'contact_phone', 'contact_phone_public',
   'contact_email', 'contact_email_public', 'has_violation', 'violation_detail', 'has_incident', 'incident_detail',
   'approach_evidence', 'updated_at'
 ];
+function validSupervisorLevel(value) {
+  return value == null || value === '' || value === '注册督导师' || value === '其他督导师';
+}
 // 兼容字段集合；下方按来访能力凭证、所属咨询师、管理员分别授权。
 const ASSESSMENT_PATCH_FIELDS = [
   'match_request_name', 'match_request_contact', 'match_request_cid', 'match_request_status',
@@ -408,6 +411,7 @@ async function handleRest(req, res, table, params, caller) {
       const now = nowIso();
       if (table === 'counselors') {
         const row = pickAllowed(item, COUNSELOR_PATCH_FIELDS.concat(['id', 'created_at']));
+        if (!validSupervisorLevel(row.supervisor_level)) return sendJson(res, 400, { message: '督导师资质选项无效' });
         // 流派受训证据：注册时按角色清洗（匿名注册一律 pending，管理员可径直裁定）
         const built = buildApproachEvidence(row.approach_evidence, null, row.approaches, isAdmin, isAdmin ? (caller.counselorId || caller.subject || 'admin') : null, now);
         if (built.error) return sendJson(res, 400, { message: built.error });
@@ -498,6 +502,7 @@ async function handleRest(req, res, table, params, caller) {
         return sendJson(res, 403, { message: 'Forbidden: 审核/状态字段仅管理员可改' });
       }
       const allowed = isAdmin ? patch : pickAllowed(patch, COUNSELOR_PATCH_FIELDS);
+      if (!validSupervisorLevel(allowed.supervisor_level)) return sendJson(res, 400, { message: '督导师资质选项无效' });
       if(!isAdmin && target.review_status==='rejected')Object.assign(allowed,{review_status:'pending',is_active:false});
       if(!isAdmin && ('has_violation'in allowed||'has_incident'in allowed))allowed.needs_deep_review=(allowed.has_violation??target.has_violation)==='是'||(allowed.has_incident??target.has_incident)==='是';
       // 流派受训证据：按角色清洗（本人只能 pending；已验证条目无新证据时原样保留）；
@@ -524,7 +529,7 @@ async function handleRest(req, res, table, params, caller) {
       // （不改变 review_status：修改档案不会让咨询师下架，也不影响已通过的匹配）
       // 仅咨询师本人变更才刷新：平台自己的审核/维护操作不算「资质更新」，
       // 否则管理员每审一次，「待复核」标记又会被自己刷新，永远擦不掉。
-      const CRED_KEYS = ['credential_level', 'years_experience', 'license_number', 'supervisor_cert',
+      const CRED_KEYS = ['credential_level', 'years_experience', 'license_number', 'supervisor_level', 'supervisor_cert',
         'extra_credentials', 'extra_credentials_other', 'certifications', 'certifications_other',
         'therapy_cert', 'photo_license', 'photo_diploma', 'photo_ethics', 'education', 'training_background', 'approach_evidence'];
       const credChanged = !isAdmin && CRED_KEYS.some(function(k) {

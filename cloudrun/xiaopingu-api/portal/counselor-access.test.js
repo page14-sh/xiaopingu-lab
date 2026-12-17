@@ -144,8 +144,13 @@ test('HTTP share grant reads/writes only its own profile and never reveals long-
   assert.equal(read.status, 200); assert.equal(read.body[0].id, f.cid); assert.equal(read.body[0].contact_phone, PHONE);
   assert.equal(read.headers.get('cache-control'), 'no-store');
   for (const key of ['edit_token', 'login_code', 'secret_hash', 'password_hash']) assert.equal(read.body[0][key], undefined);
-  const save = await f.request('/v1/xg/portal/shared-profile', { bio_short: '已补齐合成介绍' }, token, 'PATCH');
+  const save = await f.request('/v1/xg/portal/shared-profile', { bio_short: '已补齐合成介绍', supervisor_level: null }, token, 'PATCH');
   assert.equal(save.status, 200); assert.equal((await f.source.get('counselors', f.cid)).bio_short, '已补齐合成介绍');
+  const qualification = await f.request('/v1/xg/portal/shared-profile', { supervisor_level: '注册督导师', supervisor_cert: 'synthetic' }, token, 'PATCH');
+  assert.equal(qualification.status, 200);
+  assert.equal(qualification.body[0].supervisor_level, '注册督导师');
+  assert.ok(qualification.body[0].credential_updated_at);
+  assert.equal((await f.request('/v1/xg/portal/shared-profile', { supervisor_level: 'invalid' }, token, 'PATCH')).status, 400);
   for (const path of ['/rest/v1/counselors', '/rest/v1/assessments', '/v1/xg/me', '/v1/xg/portal/cases']) assert.equal((await f.request(path, null, token)).status, 403);
   assert.equal((await f.request('/v1/xg/portal/shared-profile', { review_status: 'approved' }, token, 'PATCH')).status, 403);
   assert.equal((await f.request('/v1/xg/portal/shared-profile', { id: randomUUID() }, token, 'PATCH')).status, 403);
