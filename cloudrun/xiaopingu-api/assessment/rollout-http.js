@@ -32,7 +32,7 @@ async function handleRollout({ req, res, url, principal, repository, readJson, s
   } else if ([root, `${root}/rollback`].includes(url.pathname) && req.method === 'POST') {
     params(url.searchParams, []);
     const body = await readJson(req), rollback = url.pathname.endsWith('/rollback');
-    const flags = ['enable_reminder','enable_cst','emergency_stop','collection_paused'];
+    const flags = ['enable_reminder','enable_cst','emergency_stop','collection_paused','xunzheng_phase'];
     fields(body, rollback ? ['expected_revision','reason'] : ['expected_revision','reason', ...flags]);
     const patch = Object.fromEntries(flags.filter((key) => Object.hasOwn(body, key)).map((key) => [key, body[key]]));
     sendJson(res, 200, await repository.updateRollout(principal, { expected_revision: body.expected_revision, patch, reason: body.reason }, { rollback }));

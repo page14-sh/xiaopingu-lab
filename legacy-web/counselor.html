@@ -5,7 +5,7 @@
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="assets/counselor-access.css?v=20261107">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#5C7A52">
+<meta name="theme-color" content="#7A5C9E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>小平菇 · 咨询师档案录入</title>
@@ -34,17 +34,17 @@
     -webkit-backdrop-filter: blur(10px);
   }
   .back-link {
-    color: #5C7A52; text-decoration: none; font-size: 13px;
+    color: #7A5C9E; text-decoration: none; font-size: 13px;
     display: flex; align-items: center; gap: 4px; flex-shrink: 0;
   }
   .logo-wrap {
     display: flex; align-items: center; justify-content: center;
     width: 38px; height: 38px;
-    background: linear-gradient(135deg, #E8F0E4 0%, #D4E4CC 100%);
+    background: linear-gradient(135deg, #F3EEF8 0%, #E0D6EE 100%);
     border-radius: 10px; flex-shrink: 0;
   }
   .logo-wrap svg { width: 28px; height: 28px; }
-  .brand-name { font-size: 16px; font-weight: 600; color: #5C7A52; }
+  .brand-name { font-size: 16px; font-weight: 600; color: #7A5C9E; }
   .page-header h1 { font-size: 13px; font-weight: 400; color: #6B635A; margin-top: 1px; }
 
   .main { max-width: 700px; margin: 0 auto; padding: 20px 16px 60px; }
@@ -56,8 +56,8 @@
     flex: 1; text-align: center; font-size: 11px; color: #B4B2A9;
     padding-bottom: 7px; border-bottom: 2px solid #E8E8E3; transition: all 0.25s;
   }
-  .step-item.active { color: #5C7A52; border-bottom-color: #5C7A52; font-weight: 600; }
-  .step-item.done { color: #8AAF7D; border-bottom-color: #C8DCC0; }
+  .step-item.active { color: #7A5C9E; border-bottom-color: #7A5C9E; font-weight: 600; }
+  .step-item.done { color: #B49CCB; border-bottom-color: #C9BED8; }
 
   /* Card */
   .card {
@@ -79,8 +79,8 @@
   .form-row .label-hint { font-size: 12px; color: #A09889; font-weight: 400; margin-left: 4px; }
   /* 照片上传槽位 */
   .photo-slots { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
-  .photo-slot { width: 96px; height: 96px; border-radius: 10px; border: 1.5px dashed #C8DCC0; background: #FAF9F6; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #A09889; font-size: 26px; position: relative; overflow: hidden; }
-  .photo-slot:hover { border-color: #5C7A52; color: #5C7A52; }
+  .photo-slot { width: 96px; height: 96px; border-radius: 10px; border: 1.5px dashed #C9BED8; background: #FAF9F6; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #A09889; font-size: 26px; position: relative; overflow: hidden; }
+  .photo-slot:hover { border-color: #7A5C9E; color: #7A5C9E; }
   .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
   .photo-slot .photo-del { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; line-height: 20px; text-align: center; cursor: pointer; }
   /* 流派受训证明 */
@@ -92,8 +92,8 @@
   .ev-badge.no { background: #FEF2F2; color: #991B1B; }
   .ev-badge.none { background: #F5F2EF; color: #8B7E6B; }
   .ev-thumb { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid #E8E4DC; }
-  .ev-btn { font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 1px solid #C8DCC0; background: #F0F7EC; color: #5C7A52; cursor: pointer; white-space: nowrap; font-family: inherit; }
-  .ev-btn:hover { border-color: #5C7A52; }
+  .ev-btn { font-size: 12px; padding: 5px 12px; border-radius: 6px; border: 1px solid #C9BED8; background: #F3EEF8; color: #7A5C9E; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .ev-btn:hover { border-color: #7A5C9E; }
   .ev-btn.plain { background: #fff; border-color: #D8D2C8; color: #888; }
   .ev-empty { font-size: 12px; color: #A09889; padding: 10px 14px; background: #FAF9F6; border: 1px dashed #D8D2C8; border-radius: 8px; line-height: 1.7; }
   .required::after { content: " *"; color: #C4654A; }
@@ -105,7 +105,7 @@
     transition: border-color 0.2s; -webkit-appearance: none; appearance: none;
   }
   input:focus, select:focus, textarea:focus {
-    border-color: #5C7A52; box-shadow: 0 0 0 3px rgba(92,122,82,0.1);
+    border-color: #7A5C9E; box-shadow: 0 0 0 3px rgba(92,122,82,0.1);
   }
   textarea { resize: vertical; min-height: 80px; font-size: 16px; }
   select {
@@ -122,11 +122,11 @@
     user-select: none; -webkit-user-select: none; touch-action: manipulation;
   }
   .opt-card:active { transform: scale(0.97); }
-  .opt-card.selected { border-color: #5C7A52; background: #E8F0E4; }
+  .opt-card.selected { border-color: #7A5C9E; background: #F3EEF8; }
   .opt-card input { display: none; }
   .opt-card .opt-label { font-size: 13px; font-weight: 500; color: #3D3831; }
   .opt-card .opt-desc { font-size: 11px; color: #A09889; margin-top: 2px; }
-  .opt-card.selected .opt-label { color: #5C7A52; }
+  .opt-card.selected .opt-label { color: #7A5C9E; }
 
   /* Divider */
   .divider { border: none; border-top: 1px solid #F0ECE5; margin: 16px 0; }
@@ -140,8 +140,8 @@
   }
   .btn:active { transform: scale(0.96); }
   .btn-outline { background: #fff; border-color: #D5D0C8; color: #6B635A; }
-  .btn-primary { background: #5C7A52; color: #fff; border-color: #5C7A52; }
-  .btn-primary:hover { background: #4A6342; }
+  .btn-primary { background: #7A5C9E; color: #fff; border-color: #7A5C9E; }
+  .btn-primary:hover { background: #5D4378; }
 
   /* Section toggle */
   .section-block { display: none; }
@@ -162,8 +162,8 @@
   .puzzle-title { font-size:16px;font-weight:600;color:#3D3831;margin-bottom:14px; }
   .puzzle-canvas { border-radius:10px;border:1px solid #E8E4DC;display:block;margin:0 auto 14px; }
   .puzzle-track { position:relative;height:40px;background:#F7F4EF;border-radius:20px;border:1.5px solid #E8E4DC;margin:0 auto;width:300px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none; }
-  .puzzle-progress { position:absolute;top:0;left:0;height:100%;width:0;background:linear-gradient(90deg,#E8F0E4,#C8DCC0);border-radius:20px;transition:none; }
-  .puzzle-slider { position:absolute;top:-1px;left:0;width:40px;height:40px;background:#5C7A52;border-radius:50%;cursor:grab;box-shadow:0 2px 8px rgba(92,122,82,0.3);display:flex;align-items:center;justify-content:center;transition:left 0s; }
+  .puzzle-progress { position:absolute;top:0;left:0;height:100%;width:0;background:linear-gradient(90deg,#F3EEF8,#C9BED8);border-radius:20px;transition:none; }
+  .puzzle-slider { position:absolute;top:-1px;left:0;width:40px;height:40px;background:#7A5C9E;border-radius:50%;cursor:grab;box-shadow:0 2px 8px rgba(92,122,82,0.3);display:flex;align-items:center;justify-content:center;transition:left 0s; }
   .puzzle-slider:active { cursor:grabbing; }
   .puzzle-slider.success { background:#4CAF50; }
   .puzzle-slider.fail { animation:shake 0.4s ease; }
@@ -177,7 +177,7 @@
   .success-desc { font-size: 15px; color: #6B635A; line-height: 1.8; margin-bottom: 24px; }
   .success-contact { background: #F5F5F0; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: inline-block; min-width: 220px; }
   .success-contact-label { font-size: 13px; color: #A09889; margin-bottom: 6px; }
-  .success-email { font-size: 16px; font-weight: 600; color: #5C7A52; text-decoration: none; letter-spacing: 0.3px; }
+  .success-email { font-size: 16px; font-weight: 600; color: #7A5C9E; text-decoration: none; letter-spacing: 0.3px; }
   .success-email:hover { text-decoration: underline; }
   .success-tip { font-size: 12px; color: #B0A898; margin-top: 4px; }
 
@@ -188,10 +188,10 @@
     background: #F7F4EF; border: 1px solid #E8E4DC; border-radius: 14px;
     padding: 20px; margin-top: 16px;
   }
-  .preview-card h3 { font-size: 15px; color: #5C7A52; margin-bottom: 12px; }
+  .preview-card h3 { font-size: 15px; color: #7A5C9E; margin-bottom: 12px; }
   .preview-tag {
     display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px;
-    background: #E8F0E4; color: #5C7A52; margin: 2px;
+    background: #F3EEF8; color: #7A5C9E; margin: 2px;
   }
   .preview-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #F0ECE5; }
   .preview-row:last-child { border-bottom: none; }
@@ -203,7 +203,7 @@
     display: inline-block; width: 8px; height: 8px; border-radius: 50%;
     margin-right: 6px; vertical-align: middle;
   }
-  .status-dot.online { background: #5C7A52; }
+  .status-dot.online { background: #7A5C9E; }
   .status-dot.offline { background: #D5D0C8; }
 
   @media (max-width: 374px) {
@@ -221,8 +221,8 @@
   .panel-identity {
     margin: -4px 0 14px;
     padding: 10px 12px;
-    background: #F0F7EC;
-    border: 1px solid #C8DCC0;
+    background: #F3EEF8;
+    border: 1px solid #C9BED8;
     border-radius: 10px;
     color: #4A6741;
     font-size: 13px;
@@ -242,11 +242,11 @@
     border: none; background: transparent; color: #A09889; cursor: pointer;
     transition: all 0.2s; font-family: inherit; position: relative;
   }
-  .panel-tab:hover { color: #5C7A52; }
-  .panel-tab.active { color: #5C7A52; font-weight: 600; }
+  .panel-tab:hover { color: #7A5C9E; }
+  .panel-tab.active { color: #7A5C9E; font-weight: 600; }
   .panel-tab.active::after {
     content: ''; position: absolute; bottom: -10px; left: 0; right: 0;
-    height: 3px; background: #5C7A52; border-radius: 2px;
+    height: 3px; background: #7A5C9E; border-radius: 2px;
   }
   /* 已通过来访卡片 */
   .client-card {
@@ -265,8 +265,8 @@
   .request-card .req-meta { font-size: 12px; color: #6B635A; margin-top: 4px; line-height: 1.6; }
   .request-card .req-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
   .req-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; text-decoration: none; display: inline-block; }
-  .req-btn-primary { background: #5C7A52; color: #fff; }
-  .req-btn-outline { background: #fff; color: #5C7A52; border: 1px solid #5C7A52; }
+  .req-btn-primary { background: #7A5C9E; color: #fff; }
+  .req-btn-outline { background: #fff; color: #7A5C9E; border: 1px solid #7A5C9E; }
   .req-btn-blue { background: #CFE2FF; color: #0A58CA; }
   .req-btn-approve { background: #D4EDDA; color: #155724; border: 1px solid #C3E6CB; }
   .req-btn-approve:hover { background: #C3E6CB; }
@@ -280,7 +280,7 @@
     margin-top: 8px; border-radius: 8px; padding: 8px 12px;
     font-size: 12px; line-height: 1.7; font-weight: 600;
   }
-  .crisis-banner.safe { background: #F0F7EC; border: 1px solid #C8DCC0; color: #3D6B34; }
+  .crisis-banner.safe { background: #F3EEF8; border: 1px solid #C9BED8; color: #3D6B34; }
   .crisis-banner.medium { background: #FFF8E1; border: 1px solid #F0D48B; color: #856404; }
   .crisis-banner.high { background: #FDECEC; border: 1px solid #F3B3B3; color: #A32D2D; }
   .req-issues { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
@@ -294,7 +294,7 @@
   .req-description { margin-top: 8px; font-size: 12px; color: #5F5E5A; background: #F7F4EF; padding: 8px 10px; border-radius: 8px; line-height: 1.6; max-height: 100px; overflow-y: auto; }
   .req-prefs { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
   .req-pref-tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; background: #EDE8E0; color: #5F5E5A; }
-  .req-cnip { margin-top: 6px; font-size: 11px; color: #5C7A52; background: #EDF5E9; padding: 4px 8px; border-radius: 6px; }
+  .req-cnip { margin-top: 6px; font-size: 11px; color: #7A5C9E; background: #EDF5E9; padding: 4px 8px; border-radius: 6px; }
   .assessment-detail {
     display: none; margin-top: 12px; padding: 12px;
     background: #fff; border: 1px solid #E8E4DC; border-radius: 10px;
@@ -305,7 +305,7 @@
   .detail-title { font-size: 13px; font-weight: 700; color: #3D3831; margin-bottom: 8px; }
   .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .detail-item { background: #F7F4EF; border-radius: 8px; padding: 8px 10px; min-height: 48px; }
-  .detail-item.crisis-safe { background: #F0F7EC; border: 1px solid #C8DCC0; }
+  .detail-item.crisis-safe { background: #F3EEF8; border: 1px solid #C9BED8; }
   .detail-item.crisis-medium { background: #FFF8E1; border: 1px solid #F0D48B; }
   .detail-item.crisis-high { background: #FDECEC; border: 1px solid #F3B3B3; }
   .detail-label { font-size: 11px; color: #A09889; margin-bottom: 2px; }
@@ -317,7 +317,7 @@
   .detail-item.crisis-safe .detail-label,
   .detail-item.crisis-safe .detail-value { color: #3D6B34; }
   .detail-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .detail-chip { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 11px; background: #E8F0E4; color: #3D6B34; }
+  .detail-chip { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 11px; background: #F3EEF8; color: #3D6B34; }
   .detail-chip.warn { background: #FFF3CD; color: #856404; }
   .detail-chip.danger { background: #F8D7DA; color: #721C24; }
   .detail-text { font-size: 12px; color: #5F5E5A; background: #F7F4EF; padding: 10px 12px; border-radius: 8px; line-height: 1.7; white-space: pre-wrap; }
@@ -325,24 +325,24 @@
     position: relative; padding: 12px; border: 1px solid #D8D2C8;
     border-radius: 10px; background: #fff; margin-bottom: 8px;
   }
-  .detail-referral-card.top { border-color: #5C7A52; box-shadow: inset 3px 0 0 #5C7A52; }
+  .detail-referral-card.top { border-color: #7A5C9E; box-shadow: inset 3px 0 0 #7A5C9E; }
   .detail-referral-card h4 { font-size: 13px; color: #3D3831; margin: 0 72px 4px 0; }
   .detail-referral-card p { font-size: 12px; color: #6B635A; line-height: 1.7; margin: 0 0 8px; }
   .detail-referral-badge {
     position: absolute; top: 10px; right: 10px; padding: 2px 8px;
     border-radius: 10px; font-size: 10px; font-weight: 700;
   }
-  .detail-referral-badge.green { background: #E8F0E4; color: #3D6B34; }
+  .detail-referral-badge.green { background: #F3EEF8; color: #3D6B34; }
   .detail-referral-badge.amber { background: #FFF3CD; color: #856404; }
   .detail-referral-badge.red { background: #F8D7DA; color: #721C24; }
   .detail-counselor-card {
     border: 1px solid #E8E4DC; border-radius: 10px; padding: 12px;
     margin-bottom: 8px; background: #fff;
   }
-  .detail-counselor-card.current { border-color: #5C7A52; box-shadow: inset 3px 0 0 #5C7A52; }
+  .detail-counselor-card.current { border-color: #7A5C9E; box-shadow: inset 3px 0 0 #7A5C9E; }
   .detail-counselor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
   .detail-counselor-name { font-size: 14px; font-weight: 700; color: #3D3831; }
-  .detail-match-score { flex-shrink: 0; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #F0F7EC; color: #5C7A52; font-weight: 700; }
+  .detail-match-score { flex-shrink: 0; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #F3EEF8; color: #7A5C9E; font-weight: 700; }
   .detail-counselor-meta { font-size: 12px; color: #6B635A; line-height: 1.7; }
   .detail-loading { padding: 12px; color: #A09889; font-size: 12px; text-align: center; background: #F7F4EF; border-radius: 8px; }
   @media (max-width: 560px) {
@@ -350,14 +350,14 @@
   }
   .panel-empty { text-align: center; padding: 24px; color: #A09889; font-size: 13px; }
   .panel-loading { text-align: center; padding: 24px; color: #A09889; }
-  .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #E8E4DC; border-top-color: #5C7A52; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .spinner { display: inline-block; width: 24px; height: 24px; border: 3px solid #E8E4DC; border-top-color: #7A5C9E; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .panel-login { text-align: center; padding: 20px; }
   .panel-login input { padding: 10px 14px; border: 1px solid #D8D2C8; border-radius: 8px; font-size: 14px; width: 100%; max-width: 300px; margin-bottom: 10px; }
   /* 面板内编辑档案 */
   #panel-edit { display: none; max-height: 65vh; overflow-y: auto; padding-right: 4px; }
   .pe-section { margin-bottom: 16px; }
-  .pe-section-title { font-size: 13px; font-weight: 600; color: #5C7A52; margin-bottom: 8px; border-bottom: 1px solid #E8E4DC; padding-bottom: 4px; }
+  .pe-section-title { font-size: 13px; font-weight: 600; color: #7A5C9E; margin-bottom: 8px; border-bottom: 1px solid #E8E4DC; padding-bottom: 4px; }
   .pe-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .pe-field { flex: 1; min-width: 140px; }
   .pe-field label { display: block; font-size: 12px; color: #888; margin-bottom: 3px; }
@@ -365,19 +365,19 @@
   .pe-field textarea { min-height: 60px; resize: vertical; }
   .pe-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .pe-chip { padding: 4px 10px; border: 1px solid #D8D2C8; border-radius: 14px; font-size: 11px; cursor: pointer; background: #fff; color: #555; transition: all 0.15s; user-select: none; white-space: nowrap; }
-  .pe-chip.selected { background: #5C7A52; color: #fff; border-color: #5C7A52; }
+  .pe-chip.selected { background: #7A5C9E; color: #fff; border-color: #7A5C9E; }
   .pe-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; padding-top: 12px; border-top: 1px solid #E8E4DC; }
-  .pe-save { padding: 8px 24px; background: #5C7A52; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: inherit; }
+  .pe-save { padding: 8px 24px; background: #7A5C9E; color: #fff; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: inherit; }
   .pe-cancel { padding: 8px 20px; background: #fff; color: #888; border: 1px solid #D8D2C8; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: inherit; }
   .pe-saving { opacity: 0.6; pointer-events: none; }
-  .pe-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #5C7A52; color: #fff; padding: 10px 24px; border-radius: 8px; font-size: 13px; z-index: 9999; animation: peFadeIn 0.3s; }
+  .pe-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #7A5C9E; color: #fff; padding: 10px 24px; border-radius: 8px; font-size: 13px; z-index: 9999; animation: peFadeIn 0.3s; }
   @keyframes peFadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
 </style>
 </head>
 <body>
 
 <div class="page-header">
-  <a href="index.html" style="color:#5C7A52;font-size:13px;text-decoration:none;opacity:0.7;flex-shrink:0">← 返回首页</a>
+  <a href="index.html" style="color:#7A5C9E;font-size:13px;text-decoration:none;opacity:0.7;flex-shrink:0">← 返回首页</a>
   <div class="logo-wrap">
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
       <ellipse cx="24" cy="22" rx="18" ry="14" fill="#5B8FC9"/>
@@ -410,13 +410,107 @@
 
   <!-- ===== STEP 1: 资质信息 ===== -->
   <div class="section-block active" id="section1">
+
+    <!-- ===== 入驻知情同意书（第一道门：先同意，再填写） ===== -->
+    <div class="card" id="consent-card" style="border:2px solid #C4654A">
+      <p class="card-title" style="color:#C4654A">第一步 · 入驻知情同意书</p>
+      <p class="card-sub">请先完整阅读并同意本同意书，方可进入下方信息填写。不同意将无法继续入驻。</p>
+
+      <div style="background:#B3261E;border-radius:8px;padding:14px 16px;margin-bottom:16px;color:#fff;font-size:13px;line-height:1.8">
+        <p style="font-weight:700;font-size:14px;margin-bottom:6px">⚠️ 入驻重要提示 · 请务必逐条仔细阅读</p>
+        <p>本同意书载明您入驻后的<strong>执业义务、过程义务与责任边界</strong>。本同意书为格式条款，平台已对与您有重大利害关系的条款予以显著提示。请重点阅读<strong>第六条（匹配成功后的过程义务）</strong>与<strong>第七条（执业伦理与行为规范，含危机处置与责任划分）</strong>。对内容有疑问的，请先通过联系邮箱（page14@163.com，标题注明「小平菇」）与平台沟通，再作确认。</p>
+      </div>
+
+      <p style="font-size:13px;color:#4A453F;line-height:1.8;margin-bottom:12px"><strong>导语：</strong>欢迎入驻小平菇。本同意书说明平台性质、您的信息将如何被使用、匹配成功后您需要履行的过程义务，以及您作出的执业承诺。您勾选并提交，即表示已充分理解并接受全部内容。</p>
+
+      <div style="background:#F7F4EF;border:1px solid #E8E3DC;border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:#4A453F;line-height:1.8">
+        <strong>术语说明：</strong>「匹配成立」指来访提交匹配申请且您审批通过；「过程档案」指某一匹配关系下形成的全部记录，含四评循证反馈、资费记录与必要沟通记录；「平台规则」指平台公示的入驻、审核、匹配与过程管理规则，为本同意书组成部分。
+      </div>
+
+      <div style="max-height:320px;overflow-y:auto;padding:0 14px;margin-bottom:16px;font-size:12px;color:#4A453F;line-height:1.8;border:1px solid #E8E3DC;border-radius:8px;background:#FDFCFA">
+        <p style="font-weight:600;margin:10px 0 4px">一、平台性质与服务边界</p>
+        <p>1. 小平菇系由循心数科运营的信息撮合与过程管理技术服务平台，仅提供心理咨询供需信息匹配、入驻资质形式核验、咨询师流派标签展示、来访需求推荐、咨询流程与循证资料归档管理等技术支持服务；平台不提供医疗服务、不开展心理诊断与心理治疗业务。</p>
+        <p>2. 平台入驻审核通过，仅代表咨询师信息可纳入平台展示名录，不构成平台对咨询师专业能力、服务质量的担保。平台仅按照预设算法及规则向咨询师推送来访需求；咨询匹配关系是否成立，以来访者提交服务申请、咨询师自主审核同意接待为准。平台不对咨询师的来访客源数量、咨询服务费收入、经营收益或任何经营结果作出任何承诺与保证。</p>
+        <p>3. 咨询师入驻本平台、使用平台前述技术服务，不代表双方建立劳动关系、劳务关系、承揽关系、经纪代理关系或其他雇佣类法律关系。心理咨询服务由咨询师独立向来访者直接提供，咨询服务的服务内容、收费标准、服务设置、服务风险、服务效果以及由此产生的全部法律责任，均由咨询师与来访者自行约定、独立承担。平台不参与咨询服务合同的订立，不经手、不代收、不截留、不分摊任何咨询服务费用，不对咨询师和来访者之间的服务纠纷承担责任。</p>
+
+        <p style="font-weight:600;margin:10px 0 4px">二、信息收集、使用与可见性</p>
+        <p>1. 为完成入驻资质核验、流派标签认证、供需匹配计算、咨询过程及循证资料管理等平台服务目的，平台依据最小必要原则收集以下信息：真实姓名、身份证件信息（含身份证号码）、联系电话、电子邮箱、微信号、常驻城市、资质等级及证书编号、受训背景、学历学位信息、伦理培训记录、流派受训证明材料、头像及个人照片、专业擅长方向、咨询服务设置，以及本同意书第六条约定的反馈信息、资费相关信息。前述身份证件信息属于敏感个人信息，平台将严格按照《中华人民共和国个人信息保护法》要求予以保护。</p>
+        <p>2. 信息对外可见范围实行分层管控，遵循最小展示原则：身份证件、资质证书、学历学位证书、伦理培训及流派受训证明文件及其影像资料，仅用于平台内部审核核验，不对来访者开放展示；头像、个人照片对来访者可见；联系方式仅在匹配成功、且由咨询师主动勾选同意对外展示的项目，方可对来访者可见，咨询师可自主修改、关闭联系方式对外展示权限；其余档案信息按照平台公示的来访者展示规则予以呈现。</p>
+        <p>3. 平台仅在实现前述处理目的所需最短期限内留存信息。咨询师申请账号注销后，除法律、行政法规强制要求留存的信息外，其余个人信息将在【30】日内予以删除或者实施匿名化处理；服务过程中形成的咨询过程档案、循证反馈记录、资费相关记录，关系来访者权益、纠纷核查与争议处理，留存至对应咨询服务结束之日起满【3】年，到期后按前述规则处理。</p>
+        <p>4. 咨询师应当保证自身执业信息真实有效，并承担持续更新义务；当资质有效期、常驻城市、联系渠道、可预约时段等信息发生变更时，咨询师应当及时在平台内完成信息更新，因信息未及时更新引发的全部风险与责任由咨询师自行承担。</p>
+        <p>5. 咨询师确认：其为入驻平台上传的头像、证明照片等内容，保证享有合法权利，不存在侵犯第三方著作权、肖像权等合法权益的情形；咨询师授予平台在入驻合作期间，为资质审核、平台运营、档案留存、争议核查处理的目的，对该类内容进行存储、使用、展示的非独占许可；该许可自账号注销之日终止，法律法规强制要求留存的除外。平台不得超出本条款载明范围使用前述内容。</p>
+
+        <p style="font-weight:600;margin:10px 0 4px">三、敏感个人信息处理（单独同意项）</p>
+        <p>本项为单独同意，独立于其他授权。入驻资质核验、流派标签认证均需处理您的敏感个人信息，故此项须同意方可完成入驻；平台将本项同意与其他授权分别记录、留存，便于您随时查阅与撤回。</p>
+        <p>您知晓并确认：身份证件信息、资质证书、学历学位证书、伦理培训证明、流派受训证明及前述文件对应的影像照片，属于《中华人民共和国个人信息保护法》所规定的敏感个人信息，该类信息一旦泄露、非法使用，可能对您的人身、财产安全及人格尊严造成侵害。如您勾选同意，即代表您单独、明确、自愿同意平台仅为「身份真实性核实、入驻资格审核、流派标签认证」这一特定且必要目的，收集、存储、查阅上述敏感个人信息；平台将采取严格安全保护措施，仅限经授权的专职审核人员在审核场景内访问，全程操作留痕、可追溯，不超出前述目的使用，不擅自对外提供、公开该等信息。</p>
+        <p>您有权随时通过平台公示的便捷渠道撤回本项单独同意。撤回同意后：平台将停止基于本授权继续收集、处理您新增的前述敏感个人信息；撤回不影响撤回前已基于您同意完成的审核行为效力；同时平台将无法为您完成或维持流派标签认证，您将不再参与对应流派相关的匹配服务。您同时享有查阅、复制、更正、删除、限制处理等法律规定的个人信息主体权利。</p>
+
+        <p style="font-weight:600;margin:10px 0 4px">四、匹配机制与规则知情</p>
+        <p>1. 匹配基于双方提供的信息按维度计算，包括：议题、流派、工作风格、常驻城市、咨询方式、经济预算等。2. 流派标签须认证后方可参与匹配打分：咨询师须上传该流派的长程或阶段受训证明，经平台审核通过，方进入咨询师的「已认证流派」集合；未认证的流派保留声明但不计分。3. 匹配规则对所有咨询师一致适用、透明可查，平台将持续校准，校准来源于过程档案与平台运营记录。4. 自动化决策知情：匹配结果由平台规则自动计算。对匹配结果有异议的，咨询师可通过平台公示渠道申诉，平台将人工复核并告知结果；咨询师可申请浏览不针对个人特征排序的来访列表。5. 匹配结果为推荐性质，不构成平台对个案适配性的担保；来访与咨询师的双向选择决定匹配最终是否成立。</p>
+
+        <p style="font-weight:600;margin:10px 0 4px">五、数据权利、存储与安全</p>
+        <p>1. 依据《中华人民共和国个人信息保护法》，您作为个人信息主体，依法享有知情权、决定权，有权查阅、复制、更正、补充、删除本人个人信息，有权申请注销账号；您行使前述权利的，可通过平台公示的渠道提交申请，平台将在法定期限内予以响应。</p>
+        <p>2. 您在平台产生的个人信息，在中华人民共和国境内存储；平台对数据采取加密传输、权限访问控制等安全保护措施，并持续落实网络安全等级保护等安全制度，防范数据泄露、篡改、丢失等安全风险。</p>
+        <p>3. 平台不会向任何第三方出售您的个人信息；除下列情形外，未经您同意，平台不向第三方提供您的个人信息：① 法律法规规定、有权机关依法要求平台提供；② 信息已经匿名化、聚合处理，处理后无法识别特定自然人且不能复原。</p>
+
+        <p style="font-weight:600;margin:10px 0 4px">六、匹配成功后的过程义务</p>
+        <p>您确认知悉、理解并同意，匹配关系成立后，应当履行下述义务：</p>
+        <p>· 本人循证反馈填报义务：您应当在首次咨询前完成开卡确认；单次咨询结束后，按平台「小平菇四评循证反馈体系（咨询师填写节点）」要求提交咨询师侧循证反馈，内容包含本次咨询完成情况、来访状态变化、风险信号识别、后续干预计划。</p>
+        <p>· 告知与引导义务：您应当告知来访者，平台要求来访者同步完成对应循证反馈，包括首次咨询前基线评估、每次咨询后状态感受反馈、结案阶段结案与随访反馈；来访者是否提交反馈，由来访者自主决定；来访者未提交反馈，不免除您本人的反馈填报义务。</p>
+        <p>· 资费如实填报义务：每次提交循证反馈时，您须如实填报本次咨询资费信息，包括是否收费、税前金额、计费方式（单次收费 / 套餐 / 其他），该填报义务为每次必填，用于形成服务过程档案、供来访者对账及平台服务质量分析。您确认：咨询服务收入对应的纳税义务由您本人承担，您应当按照税收法律法规自行办理纳税申报、足额缴纳相关税费；平台不承担代扣代缴义务，收费凭证由您自行向来访者开具。</p>
+        <p>· 填报时限：单次咨询结束后【3】日内完成您本人的循证反馈填报；逾期未填报的，平台可向您发送提醒。</p>
+        <p>· 数据访问范围：您填报的循证反馈、资费记录归入该匹配项下的服务过程档案，按最小必要、最小可见原则管控访问权限：平台授权管理人员、您本人可查看完整记录；来访者仅可查看其本人账号内对应的过程档案内容。</p>
+        <p>· 未履行义务的处置规则：您长期不按本条约定履行填报义务的，平台有权向您催告、限制匹配推荐，直至终止平台服务。平台采取限制匹配、终止服务措施前，将向您发送书面通知并载明事实、理由；您自收到通知之日起【7】日内有权向平台提出申辩并提交佐证材料。如遇来访者存在自伤、自杀等紧急安全风险情形，平台可先行采取处置措施，之后再向您补充告知。</p>
+        <p>· 责任划分：您对来访者危机识别、危机处置、本人循证反馈填报、资费信息如实填报、对来访者的告知义务承担直接责任；来访者对本人侧循证反馈、向平台如实提供个人信息承担责任；平台仅负责提供系统工具、服务规则、资质审核支撑。平台规则、流程要求，不替代您作为执业人员的专业判断、伦理义务与法定责任。</p>
+        <p>· 来访者信息处理边界：您接触、处理来访者个人信息，仅限为完成本次咨询服务、满足平台过程管理的必要范围，严格遵循合法、正当、最小必要原则；不得将来访者个人信息用于咨询服务以外的用途，不得向无关第三方披露、转发来访者个人信息。</p>
+        <p>· 咨询记录留存提示：平台线上过程档案，不等同于您作为执业者应当留存的咨询工作记录；您应当按照行业伦理规范、执业管理要求，独立制作、妥善保管咨询记录，承担相应执业档案保管责任。</p>
+
+        <p style="font-weight:600;margin:10px 0 4px">七、执业伦理与行为规范承诺</p>
+        <p>1. 本人承诺严格遵守《中国心理学会临床与咨询心理学工作伦理守则（第二版）》以及中华人民共和国现行有效的法律、行政法规、规章及规范性文件开展心理相关服务；当伦理规范与强制性法律规定存在冲突时，以法律规定优先适用。</p>
+        <p>2. 本人承诺：不对来访者作出医学诊断、医疗治疗相关表述或宣称；不向来访者承诺咨询效果；在平台内、外所有宣传推广材料中，不使用绝对化用语，不实施引人误解的虚假或者误导性商业宣传。</p>
+        <p>3. 本人仅在符合专业规范的合规场景内提供心理服务：线下服务场所的空间、设施、保密条件应当满足临床咨询专业规范；线上服务仅通过平台指定的合规渠道开展，不在其他不合规场景、非约定渠道提供心理咨询服务。</p>
+        <p>4. 危机风险处置：本人在服务过程中，经专业评估发现来访者存在自伤、自杀、伤害他人或者其他重大人身安全风险的，应当依据专业伦理、法律规定采取必要的危机干预措施，包括但不限于拨打 110 报警、依法通知来访者监护人 / 近亲属等相关责任人员、及时转介至精神卫生医疗机构或其他法定救助资源。危机识别、风险判断、处置实施由本人独立承担专业及法律责任；平台仅在咨询启动前开展初步筛查，咨询开始后，平台不替代本人进行风险判断、不自动触发危机处置流程。</p>
+        <p>5. 知情告知义务：正式开展服务前，本人应当向来访者完整履行知情告知义务，告知内容包含但不限于：平台服务流程、反馈填报要求、收费标准与咨询设置、保密原则以及保密例外情形；发生保密例外情形确需披露信息时，遵循最小必要原则，仅向法定必要主体披露实现风险处置所必需的信息。</p>
+        <p>6. 胜任力边界承诺：对于存在严重精神危机、明确需要精神科诊疗，或者超出本人专业胜任范围的个案，本人不得继续承接，应当及时向来访者说明情况并征得其同意后转介至精神卫生医疗机构或其他具备相应服务能力的专业主体；紧急危机情形下，可不受来访者同意的前置限制优先履行法定安全处置义务。</p>
+        <p>7. 未成年人保护义务：承接未成年人相关心理服务前，本人应当取得未成年人法定监护人的知情同意；本人属于密切接触未成年人的相关从业人员，在服务中发现未成年人遭受、疑似遭受不法侵害或者面临其他人身危险情形的，应当依照《中华人民共和国未成年人保护法》强制报告制度，立即向公安、民政、教育等有权部门履行报告义务，依法承担强制报告的法定责任。</p>
+        <p>8. 本人承诺在注册入驻时提交的资质证明、违规记录、履历档案等全部信息真实、准确、完整，不存在伪造、变造、隐瞒情形；本承诺与入驻表单诚信声明共同构成信息真实性承诺。平台仅对提交资质材料进行形式核验，不对证书本身的真实性、有效性承担担保责任；如存在信息虚假、不实情形，平台有权拒绝入驻、单方终止服务合作，并由本人自行承担由此产生的全部法律后果。</p>
+
+        <p style="font-weight:600;margin:10px 0 4px">八、账号安全</p>
+        <p>1. 编辑码、一次性短登录码、验证码等账号核验凭证，与账号登录权限具有同等效力。2. 本人应当妥善保管账号、密码及各类登录核验凭证，不得出借、出租、转让、共享账号或登录凭证给任何第三方使用。3. 一旦发现账号、登录凭证存在泄露、被盗用风险，本人应当立即通过平台公示的渠道申请重置、冻结账号；因本人保管不善、违规共享账号产生的全部损失、法律责任，均由本人自行承担。</p>
+
+        <p style="font-weight:600;margin:10px 0 4px">九、条款变更、同意撤回与争议解决</p>
+        <p>1. 平台有权基于业务调整、合规整改、法律法规更新等原因修订本同意书条款。涉及重大权利义务变更的，平台将通过本人注册时预留的联系方式予以通知；本人在收到变更通知后，如继续使用平台提供的咨询师服务，则视为本人已阅读、理解并同意接受修订后的全部条款。2. 本人可随时通过平台公示渠道申请撤回本同意、申请注销平台咨询师账号；同意的撤回、账号注销，不影响在撤回同意、注销前，基于本人已经作出的同意而实施的服务、信息处理行为的法律效力。3. 本同意书的订立、效力、解释、履行及争议解决，适用中华人民共和国法律。因本同意书引起或者与本同意书有关的全部争议，双方优先友好协商解决；协商不成的，任何一方均有权向平台主体住所地有管辖权的人民法院提起诉讼。4. 平台主体与联系方式：运营主体循心数科（上海）科技有限公司，统一社会信用代码 91310104MAKNACKW09；联系渠道 page14@163.com（邮件），请在邮件标题中注明「小平菇」。5. 电子签名效力：咨询师以勾选、点击确认等数据电文方式作出的意思表示，视为您的电子签名，与手写签名、盖章具有同等法律效力。6. 可分割性：本同意书某条款被认定无效或不可执行的，不影响其余条款的效力。</p>
+      </div>
+
+      <p style="font-size:13px;font-weight:600;color:#C4654A;margin:16px 0 10px">文末确认区（三项必勾，分开勾选，不捆绑）</p>
+
+      <div style="margin-bottom:10px">
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;color:#4A453F;line-height:1.7;padding:10px 14px;background:#F5F2ED;border-radius:8px;margin-bottom:8px">
+          <input type="checkbox" id="consent_c1" style="margin-top:3px;flex-shrink:0">
+          <span><strong>确认一 · 平台服务与信息真实：</strong>已阅读并理解第一、二、四条全部内容，知悉平台性质与服务边界，并确认所填写的全部信息真实、准确、完整。</span>
+        </label>
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;color:#4A453F;line-height:1.7;padding:10px 14px;background:#F5F2ED;border-radius:8px;margin-bottom:8px">
+          <input type="checkbox" id="consent_c2" style="margin-top:3px;flex-shrink:0">
+          <span><strong>确认二 · 敏感个人信息处理单独同意：</strong>单独同意平台按第三条约定，为身份核实、入驻审核与流派标签认证之目的，收集、存储、查看我的身份证件信息、资质证书、学历学位证书、伦理培训证明、流派受训证明及其照片。</span>
+        </label>
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;color:#4A453F;line-height:1.7;padding:10px 14px;background:#F5F2ED;border-radius:8px">
+          <input type="checkbox" id="consent_c3" style="margin-top:3px;flex-shrink:0">
+          <span><strong>确认三 · 执业伦理与过程义务承诺：</strong>承诺遵守第七条、第八条全部规范，并确认知悉第六条：匹配成立后，本人每次填写循证反馈、告知来访同步填写循证反馈、每次反馈必填资费收取情况（税前金额）与金额，以及未履行的后果。</span>
+        </label>
+      </div>
+
+      <div style="padding:12px 14px;background:#FFF8E1;border:1px solid #FFE0B2;border-radius:8px;font-size:12px;color:#5D4037;line-height:1.7;margin-bottom:4px">
+        <strong>最后提醒：</strong>① 您完成上方勾选并提交，即表示同意本同意书以上全部内容；② 请保持个人执业信息经常更新——资质、常驻城市、联系方式等发生变化的，请及时在平台更新；③ 欢迎加入小平菇——您的入驻信息经核准后，会有工作人员与您沟通。
+      </div>
+    </div>
+
     <div class="card">
       <p class="card-title">资质与基本信息</p>
       <p class="card-sub">这些信息用于来访者的初步筛选，确保匹配的来访者满足最低资质要求</p>
-      <div style="background:#F0F7EC;border:1px solid #C8DCC0;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#5A6B52;line-height:1.8">
+      <div style="background:#F3EEF8;border:1px solid #C9BED8;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#5D4378;line-height:1.8">
         <p style="font-weight:600;margin-bottom:6px;color:#3D4D35">📋 信息填写说明</p>
         <p>您填写的所有信息将仅用于<strong>来访者匹配推荐</strong>和<strong>联络对接</strong>，系统严格保密，不会出售或用于其他商业用途。</p>
-        <p style="margin-top:8px">请<strong>至少公开一种联络方式</strong>（微信/手机/邮箱），让匹配成功的来访者可以主动联动到您。</p>
+        <p style="margin-top:8px">请<strong>至少公开一种联络方式</strong>（微信/手机/邮箱），让匹配成功的来访者可以主动联系到您。</p>
       </div>
 
       <div class="form-row">
@@ -605,14 +699,14 @@
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="游戏治疗"><div class="opt-label">游戏治疗</div><div class="opt-desc">儿童青少年游戏咨询</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="表达性艺术治疗"><div class="opt-label">表达性艺术</div><div class="opt-desc">沙盘/舞动/绘画/音乐/戏剧</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="催眠治疗"><div class="opt-label">催眠治疗</div><div class="opt-desc">临床催眠/艾瑞克森催眠</div></div>
-          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="正念"><div class="opt-label">正念</div><div class="opt-desc">MBSR/MBCT正念减压</div></div>
+          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="正念"><div class="opt-label">正念</div><div class="opt-desc">MBSR 正念减压 / MBCT 正念认知疗法</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="躯体治疗"><div class="opt-label">躯体治疗</div><div class="opt-desc">身体觉察与身心整合</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="短程焦点"><div class="opt-label">短程焦点</div><div class="opt-desc">SFBT焦点解决</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="荣格分析"><div class="opt-label">荣格分析</div><div class="opt-desc">分析心理学/原型理论</div></div>
           <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="自体心理学"><div class="opt-label">自体心理学</div><div class="opt-desc">科胡特自体客体理论</div></div>
-          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="人际精神分析"><div class="opt-label">人际精神分析</div><div class="opt-desc">IPT/ Sullivan人际关系</div></div>
-          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="意义疗法"><div class="opt-label">意义疗法</div><div class="opt-desc">Frankl Logotherapy</div></div>
-          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="积极心理取向"><div class="opt-label">积极心理取向</div><div class="opt-desc">Peseschkian平衡模型</div></div>
+          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="人际精神分析"><div class="opt-label">人际精神分析</div><div class="opt-desc">IPT 人际心理治疗 / 沙利文人际关系</div></div>
+          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="意义疗法"><div class="opt-label">意义疗法</div><div class="opt-desc">弗兰克尔意义疗法（Logotherapy）</div></div>
+          <div class="opt-card" onclick="toggleOpt(this)"><input type="checkbox" name="approach" value="积极心理取向"><div class="opt-label">积极心理取向</div><div class="opt-desc">佩塞施基安平衡模型</div></div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
           <input type="text" id="c_approach_other" placeholder="其他取向，如：矫正治疗、跨文化咨询、团体治疗…" style="flex:1;font-size:14px;padding:10px 12px" autocomplete="off">
@@ -957,8 +1051,8 @@
       <hr class="divider">
 
       <!-- C-NIP 咨询风格偏好（基于 Cooper-Norcross 偏好问卷） -->
-      <div style="padding:14px 16px;background:linear-gradient(135deg,#F0F7EC 0%,#E8F0E4 100%);border:1px solid #C8DCC0;border-radius:10px;margin-bottom:16px">
-        <div style="font-size:14px;font-weight:600;color:#5C7A52;margin-bottom:4px">🎨 咨询风格画像 <span style="font-size:11px;font-weight:400;color:#7A8B72">（选填 · 基于C-NIP循证工具 · 帮助来访者匹配风格契合的咨询师）</span></div>
+      <div style="padding:14px 16px;background:linear-gradient(135deg,#F3EEF8 0%,#F3EEF8 100%);border:1px solid #C9BED8;border-radius:10px;margin-bottom:16px">
+        <div style="font-size:14px;font-weight:600;color:#7A5C9E;margin-bottom:4px">🎨 咨询风格画像 <span style="font-size:11px;font-weight:400;color:#8B7BA3">（选填 · 基于C-NIP循证工具 · 帮助来访者匹配风格契合的咨询师）</span></div>
         <div style="font-size:12px;color:#7A9170;margin-bottom:12px">多选：请选择您在咨询中通常会使用的风格，来访者将根据这些信息进行匹配</div>
 
         <div class="form-row" style="margin-bottom:12px">
@@ -1021,7 +1115,7 @@
       <!-- 公益咨询服务意愿 -->
       <div class="form-row">
         <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:14px 16px;background:#f4f9f2;border-radius:10px;border:1px solid #c8ddc2;">
-          <input type="checkbox" id="c_public_welfare" onchange="toggleWelfareFee('c_')" style="width:18px;height:18px;margin-top:2px;accent-color:#5C7A52;flex-shrink:0;">
+          <input type="checkbox" id="c_public_welfare" onchange="toggleWelfareFee('c_')" style="width:18px;height:18px;margin-top:2px;accent-color:#7A5C9E;flex-shrink:0;">
           <div>
             <span style="font-size:14px;font-weight:600;color:#3d5c35;">愿意参与公益咨询服务</span>
             <div style="font-size:12px;color:#7a9170;margin-top:4px;line-height:1.7;">
@@ -1092,7 +1186,7 @@
         <p style="font-size:11px;color:#8A9BB5;margin-top:8px">此链接可随时通过编辑链接页面访问，也可收藏保存</p>
       </div>
       <div style="margin-top:20px;text-align:center">
-        <a href="index.html" class="btn" style="display:inline-block;padding:10px 24px;background:#5C7A52;color:#fff;border-radius:8px;text-decoration:none;font-size:14px">返回小平菇首页</a>
+        <a href="index.html" class="btn" style="display:inline-block;padding:10px 24px;background:#7A5C9E;color:#fff;border-radius:8px;text-decoration:none;font-size:14px">返回小平菇首页</a>
       </div>
       <div id="login_code_wrap" style="margin-top:20px;padding:16px;background:#FFF8EC;border:1px solid #F0D9A8;border-radius:10px;display:none;text-align:left">
         <p style="font-size:13px;color:#8A6D1F;margin-bottom:8px;line-height:1.7">
@@ -1104,19 +1198,19 @@
           <button type="button" class="btn btn-outline" style="padding:8px 16px;font-size:13px;white-space:nowrap" onclick="copyLoginCode()">复制短登录码</button>
         </div>
       </div>
-      <div id="approach_evidence_wrap" style="margin-top:20px;padding:16px;background:#F0F7EC;border:1px solid #C8DCC0;border-radius:10px;display:none;text-align:left">
-        <p style="font-size:13px;color:#5A6B52;margin-bottom:8px;line-height:1.7">
+      <div id="approach_evidence_wrap" style="margin-top:20px;padding:16px;background:#F3EEF8;border:1px solid #C9BED8;border-radius:10px;display:none;text-align:left">
+        <p style="font-size:13px;color:#5D4378;margin-bottom:8px;line-height:1.7">
           🏷️ <strong>流派受训证明已提交审核</strong><br>
-          <span style="font-size:12px;color:#7A8B72">您为 <span id="approach_evidence_count">0</span> 个咨询流派上传了受训证明，平台将逐流派审核；审核通过后，该流派标签才会在来访者匹配中生效。审核期间不影响档案其他信息展示，进度可在「咨询师工作台 → 编辑档案」查看。</span>
+          <span style="font-size:12px;color:#8B7BA3">您为 <span id="approach_evidence_count">0</span> 个咨询流派上传了受训证明，平台将逐流派审核；审核通过后，该流派标签才会在来访者匹配中生效。审核期间不影响档案其他信息展示，进度可在「咨询师工作台 → 编辑档案」查看。</span>
         </p>
       </div>
-      <div id="edit_link_wrap" style="margin-top:20px;padding:16px;background:#F0F7EC;border:1px solid #C8DCC0;border-radius:10px;display:none;text-align:left">
-        <p style="font-size:13px;color:#5A6B52;margin-bottom:8px;line-height:1.7">
+      <div id="edit_link_wrap" style="margin-top:20px;padding:16px;background:#F3EEF8;border:1px solid #C9BED8;border-radius:10px;display:none;text-align:left">
+        <p style="font-size:13px;color:#5D4378;margin-bottom:8px;line-height:1.7">
           📝 <strong>您的专属编辑链接</strong><br>
-          <span style="font-size:12px;color:#7A8B72">请收藏保存此链接，这是您未来修改档案的唯一方式。如链接丢失，需联系管理员。</span>
+          <span style="font-size:12px;color:#8B7BA3">请收藏保存此链接，这是您未来修改档案的唯一方式。如链接丢失，需联系管理员。</span>
         </p>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <input type="text" id="edit_link_input" style="flex:1;padding:8px 12px;font-size:12px;border:1px solid #C8DCC0;border-radius:8px;background:#fff;color:#5A6B52;min-width:0;overflow:hidden;text-overflow:ellipsis" readonly>
+          <input type="text" id="edit_link_input" style="flex:1;padding:8px 12px;font-size:12px;border:1px solid #C9BED8;border-radius:8px;background:#fff;color:#5D4378;min-width:0;overflow:hidden;text-overflow:ellipsis" readonly>
           <button type="button" class="btn btn-outline" style="padding:8px 16px;font-size:13px;white-space:nowrap" onclick="copyEditLink()">复制链接</button>
         </div>
       </div>
@@ -1146,19 +1240,22 @@
         <!-- 基本信息 -->
         <div class="pe-section">
           <div class="pe-section-title">基本信息</div>
-          <div id="pe_credential_note" style="background:#F0F7EC;border:1px solid #C8DCC0;border-radius:8px;padding:10px 12px;font-size:12px;color:#5A6B52;line-height:1.7;margin-bottom:12px">资质与认证信息（主资质、附加资质、专项认证、执业证号、证书照片、学历学位证书照片、流派受训证明）可随时更新，保存后平台会在 1–2 个工作日内复核；复核期间不影响你现有的匹配与接单。</div>
+          <div id="pe_credential_note" style="background:#F3EEF8;border:1px solid #C9BED8;border-radius:8px;padding:10px 12px;font-size:12px;color:#5D4378;line-height:1.7;margin-bottom:12px">资质与认证信息（主资质、附加资质、专项认证、执业证号、证书照片、学历学位证书照片、流派受训证明）可随时更新，保存后平台会在 1–2 个工作日内复核；复核期间不影响你现有的匹配与接单。</div>
           <div class="pe-row">
             <div class="pe-field"><label>姓名</label><input type="text" id="pe_name" readonly style="background:#f5f2ef;color:#8B7E6B;cursor:not-allowed;border-color:#E3DDD4;" title="姓名不可修改，须与执业证一致"></div>
             <div class="pe-field"><label>性别</label><select id="pe_gender"><option value="">请选择</option><option value="male">男</option><option value="female">女</option><option value="ta">TA</option><option value="other">其他/不便透露</option></select></div>
             <div class="pe-field"><label>城市</label><input type="text" id="pe_city" placeholder="如：上海"></div>
           </div>
           <div class="pe-row">
-            <div class="pe-field"><label>主资质 *</label><select id="pe_credential"><option value="">请选择</option><option value="三级">心理咨询师（三级）</option><option value="二级">心理咨询师（二级）</option><option value="心理治疗师">心理治疗师</option><option value="社会工作师（初级）">社会工作师（初级·助理社工师）</option><option value="社会工作师（中级）">社会工作师（中级·社工师）</option><option value="社会工作师（高级）">社会工作师（高级·高级社工师）</option><option value="精神科医生">精神科医生</option><option value="督导师">督导师</option></select></div>
-            <div class="pe-field"><label>从业年限</label><select id="pe_years"><option value="">请选择</option><option value="0-1">0-1年</option><option value="1-3">1-3年</option><option value="3-5">3-5年</option><option value="5-10">5-10年</option><option value="10-15">10-15年</option><option value="15+">15年以上</option></select></div>
+            <div class="pe-field"><label>主资质 *</label><select id="pe_credential"><option value="">请选择</option><option value="三级">心理咨询师（三级）</option><option value="二级">心理咨询师（二级）</option><option value="心理治疗师">心理治疗师</option><option value="社会工作师（初级）">社会工作师（初级·助理社工师）</option><option value="社会工作师（中级）">社会工作师（中级·社工师）</option><option value="社会工作师（高级）">社会工作师（高级·高级社工师）</option><option value="精神科医生">精神科医生</option><option value="注册心理师">注册心理师</option><option value="其他">其他</option></select></div>
+            <div class="pe-field"><label>从业年限（年）</label><input type="number" id="pe_years" min="0" max="50" placeholder="如：8" inputmode="numeric"></div>
             <div class="pe-field"><label>最高学历</label><select id="pe_education"><option value="">请选择</option><option value="专科">专科</option><option value="本科">本科</option><option value="研究生">研究生</option><option value="博士">博士</option></select></div>
           </div>
           <div class="pe-row">
             <div class="pe-field"><label>注册编号 / 执业证号</label><input type="text" id="pe_license" placeholder="选填"></div>
+            <div class="pe-field"><label>督导师资质</label><select id="pe_supervisor_level"><option value="">我不是督导师</option><option value="注册督导师">注册督导师（中国心理学会）</option><option value="其他督导师">其他督导师资质</option></select></div>
+          </div>
+          <div class="pe-row">
             <div class="pe-field"><label>督导师证书编号</label><input type="text" id="pe_supervisor_cert" placeholder="选填"></div>
           </div>
           <div class="pe-row">
@@ -1251,14 +1348,14 @@
         <div class="pe-section">
           <div class="pe-section-title">费用与预约设置</div>
           <div class="pe-row">
-            <div class="pe-field"><label>单次时长</label><select id="pe_duration"><option value="50分钟">50分钟</option><option value="60分钟">60分钟</option><option value="90分钟">90分钟</option><option value="其他">其他</option></select></div>
+            <div class="pe-field"><label>单次时长</label><select id="pe_duration" onchange="togglePeDurationOther()"><option value="50分钟">50分钟</option><option value="60分钟">60分钟</option><option value="90分钟">90分钟</option><option value="其他">其他</option></select><input type="text" id="pe_duration_other" placeholder="请填写具体时长，如：45分钟" style="display:none;margin-top:6px;width:100%;padding:7px 10px;border:1px solid #D8D2C8;border-radius:6px;font-size:13px" autocomplete="off"></div>
             <div class="pe-field"><label>单次费用（元）</label><input type="number" id="pe_fee_min" placeholder="如：500" min="0" step="50"></div>
             <div class="pe-field"><label>收费档位</label><select id="pe_fee_level"><option value="">请选择</option><option value="low">平价 ≤300元/次</option><option value="mid">中等 300-600元/次</option><option value="high">偏高 600-1000元/次</option><option value="premium">高端 1000元/次以上</option></select></div>
           </div>
           <div class="pe-field" style="margin-top:6px"><label>可预约时段</label><textarea id="pe_slots" style="width:100%;padding:8px 10px;border:1px solid #D8D2C8;border-radius:6px;font-size:13px;min-height:50px;resize:vertical;font-family:inherit;box-sizing:border-box;" placeholder="如：工作日白天(9:00-17:00)、周二四晚间(19:00-21:00)、周末上午"></textarea></div>
           <div class="pe-field" style="margin-top:10px">
             <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 12px;background:#f4f9f2;border-radius:10px;border:1px solid #c8ddc2;">
-              <input type="checkbox" id="pe_public_welfare" onchange="toggleWelfareFee('pe_')" style="width:18px;height:18px;margin-top:2px;accent-color:#5C7A52;flex-shrink:0;">
+              <input type="checkbox" id="pe_public_welfare" onchange="toggleWelfareFee('pe_')" style="width:18px;height:18px;margin-top:2px;accent-color:#7A5C9E;flex-shrink:0;">
               <span style="font-size:13px;color:#3d5c35;">愿意参与公益咨询服务</span>
             </label>
           </div>
@@ -1314,11 +1411,11 @@
     <div style="display:flex;gap:10px;justify-content:center;margin-bottom:10px;">
       <input type="text" id="captcha-input" inputmode="numeric" autocomplete="off" placeholder="请输入答案"
         style="width:120px;padding:10px 14px;border:1.5px solid #E8E4DC;border-radius:10px;font-size:16px;text-align:center;outline:none;transition:border-color 0.2s;"
-        onfocus="this.style.borderColor='#5C7A52'" onblur="this.style.borderColor='#E8E4DC'" />
-      <button onclick="verifyCaptcha()" style="padding:10px 20px;background:#5C7A52;color:#fff;border:none;border-radius:10px;font-size:15px;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#4a6542'" onmouseout="this.style.background='#5C7A52'">验证</button>
+        onfocus="this.style.borderColor='#7A5C9E'" onblur="this.style.borderColor='#E8E4DC'" />
+      <button onclick="verifyCaptcha()" style="padding:10px 20px;background:#7A5C9E;color:#fff;border:none;border-radius:10px;font-size:15px;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#4a6542'" onmouseout="this.style.background='#7A5C9E'">验证</button>
     </div>
     <p style="font-size:12px;color:#A09889;" id="captcha-hint">计算结果并输入</p>
-    <a href="javascript:void(0)" onclick="generateCaptcha()" style="font-size:12px;color:#5C7A52;text-decoration:underline;margin-top:8px;display:inline-block;">换一题</a>
+    <a href="javascript:void(0)" onclick="generateCaptcha()" style="font-size:12px;color:#7A5C9E;text-decoration:underline;margin-top:8px;display:inline-block;">换一题</a>
   </div>
 </div>
 
@@ -1425,6 +1522,16 @@ function goStep2WithIntegrityCheck() {
     showToast('请阅读并勾选诚信声明后继续');
     return;
   }
+  var c1 = document.getElementById('consent_c1');
+  var c2 = document.getElementById('consent_c2');
+  var c3 = document.getElementById('consent_c3');
+  if (!(c1 && c2 && c3 && c1.checked && c2.checked && c3.checked)) {
+    showToast('请阅读并勾选入驻知情同意书三项确认后继续');
+    return;
+  }
+  try {
+    sessionStorage.setItem('xiaopingu_counselor_consent', JSON.stringify({confirm_read:true, confirm_sensitive:true, confirm_ethics:true, ts:Date.now()}));
+  } catch(e) {}
   goStep(2);
 }
 
@@ -1466,6 +1573,13 @@ function toggleDurationOther() {
   var row = document.getElementById('duration_other_row');
   row.style.display = (sel.value === '其他') ? 'block' : 'none';
   if (sel.value !== '其他') document.getElementById('c_duration_other').value = '';
+}
+
+function togglePeDurationOther() {
+  var sel = document.getElementById('pe_duration');
+  var input = document.getElementById('pe_duration_other');
+  input.style.display = (sel.value === '其他') ? 'block' : 'none';
+  if (sel.value !== '其他') input.value = '';
 }
 
 // --- "其他" 自定义标签管理 ---
@@ -1582,7 +1696,7 @@ function createEvidenceView(opts) {
         + '<span class="ev-name">' + esc(a) + '</span>'
         + badge(a)
         + (thumb ? '<img class="ev-thumb" src="' + esc(thumb) + '" referrerpolicy="no-referrer" alt="' + esc(a) + '受训证明（链接过期请重新打开档案）">'
-                 : (hasExisting ? '<span style="font-size:11px;color:#7A8B72">已上传证明</span>' : ''))
+                 : (hasExisting ? '<span style="font-size:11px;color:#8B7BA3">已上传证明</span>' : ''))
         + '<span style="flex:1"></span>'
         + '<button type="button" class="ev-btn" onclick="' + opts.pickFn + '(' + idx + ')">' + (hasExisting ? '重新上传' : '上传证明') + '</button>'
         + (entry.photo ? '<button type="button" class="ev-btn plain" onclick="' + opts.removeFn + '(' + idx + ')">移除</button>' : '')
@@ -1774,7 +1888,7 @@ function renderOtherTags(type) {
   var removeFn = removeFnMap[type] || '';
   var html = '';
   list.forEach(function(v, i) {
-    html += '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 10px;border-radius:16px;background:#E8F0E4;color:#5C7A52;border:1px solid #C8DCC0">';
+    html += '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 10px;border-radius:16px;background:#F3EEF8;color:#7A5C9E;border:1px solid #C9BED8">';
     html += v + ' <button type="button" onclick="' + removeFn + '(' + i + ')" style="background:none;border:none;color:#A09889;font-size:14px;cursor:pointer;padding:0 2px;line-height:1">&times;</button>';
     html += '</span>';
   });
@@ -2043,6 +2157,17 @@ function collectData() {
       var v = document.querySelector('input[name="has_violation"]:checked');
       var i = document.querySelector('input[name="has_incident"]:checked');
       return (v && v.value === '是') || (i && i.value === '是');
+    })(),
+    consent: (function() {
+      var c1 = document.getElementById('consent_c1');
+      var c2 = document.getElementById('consent_c2');
+      var c3 = document.getElementById('consent_c3');
+      return {
+        confirm_read: !!(c1 && c1.checked),
+        confirm_sensitive: !!(c2 && c2.checked),
+        confirm_ethics: !!(c3 && c3.checked),
+        agreed_at: new Date().toISOString()
+      };
     })()
   };
 }
@@ -2163,7 +2288,7 @@ function previewAndSubmit() {
   if (d.populations.length || (d.populations_other && d.populations_other.length)) {
     html += '<div class="preview-row"><span class="preview-label">服务人群</span><span class="preview-val">';
     d.populations.forEach(function(p) { html += '<span class="preview-tag">' + p + '</span> '; });
-    if (d.populations_other) d.populations_other.forEach(function(p) { html += '<span class="preview-tag" style="background:#E8F0E4;color:#5C7A52;border:1px solid #C8DCC0">' + p + '</span> '; });
+    if (d.populations_other) d.populations_other.forEach(function(p) { html += '<span class="preview-tag" style="background:#F3EEF8;color:#7A5C9E;border:1px solid #C9BED8">' + p + '</span> '; });
     html += '</span></div>';
   }
   // 来访者偏好设置
@@ -2208,13 +2333,13 @@ function previewAndSubmit() {
     html += '<div class="preview-row"><span class="preview-label">收费档位</span><span class="preview-val">' + (levelText[d.fee_budget_level]||d.fee_budget_level) + '</span></div>';
   }
   if (d.available_slots) html += '<div class="preview-row"><span class="preview-label">可预约时段</span><span class="preview-val">' + d.available_slots + '</span></div>';
-  if (d.public_welfare) html += '<div class="preview-row"><span class="preview-label">公益服务</span><span class="preview-val"><span style="color:#5C7A52;font-weight:600;">✓ 愿意参与公益咨询服务</span></span></div>';
+  if (d.public_welfare) html += '<div class="preview-row"><span class="preview-label">公益服务</span><span class="preview-val"><span style="color:#7A5C9E;font-weight:600;">✓ 愿意参与公益咨询服务</span></span></div>';
   if (d.public_welfare_fee) html += '<div class="preview-row"><span class="preview-label">公益价格</span><span class="preview-val">' + d.public_welfare_fee + '元/次（仅你与平台可见）</span></div>';
   if (d.contact_wechat || d.contact_phone || d.contact_email) {
     html += '<div style="margin-top:8px">';
-    if (d.contact_wechat) html += '<div class="preview-row"><span class="preview-label">微信号</span><span class="preview-val">' + d.contact_wechat + (d.contact_wechat_public ? ' <span style="font-size:11px;color:#5C7A52">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
-    if (d.contact_phone) html += '<div class="preview-row"><span class="preview-label">手机号</span><span class="preview-val">' + d.contact_phone + (d.contact_phone_public ? ' <span style="font-size:11px;color:#5C7A52">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
-    if (d.contact_email) html += '<div class="preview-row"><span class="preview-label">邮箱</span><span class="preview-val">' + d.contact_email + (d.contact_email_public ? ' <span style="font-size:11px;color:#5C7A52">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
+    if (d.contact_wechat) html += '<div class="preview-row"><span class="preview-label">微信号</span><span class="preview-val">' + d.contact_wechat + (d.contact_wechat_public ? ' <span style="font-size:11px;color:#7A5C9E">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
+    if (d.contact_phone) html += '<div class="preview-row"><span class="preview-label">手机号</span><span class="preview-val">' + d.contact_phone + (d.contact_phone_public ? ' <span style="font-size:11px;color:#7A5C9E">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
+    if (d.contact_email) html += '<div class="preview-row"><span class="preview-label">邮箱</span><span class="preview-val">' + d.contact_email + (d.contact_email_public ? ' <span style="font-size:11px;color:#7A5C9E">✓ 对外公布</span>' : ' <span style="font-size:11px;color:#A09889">仅管理员可见</span>') + '</span></div>';
     html += '</div>';
   }
   if (d.bio_full) html += '<div style="margin-top:12px;font-size:13px;color:#5F5E5A;line-height:1.8;padding-top:10px;border-top:1px solid #E8E4DC">' + d.bio_full + '</div>';
@@ -2920,7 +3045,7 @@ function renderReferralAdvice(a, advice) {
   }).join('');
 }
 
-function renderAssessmentDetail(a) {
+function renderAssessmentDetail(a, isPending) {
   var issueMap = {
     emotion:'情绪困扰', relationship:'关系困境', trauma:'创伤经历', growth:'自我成长',
     adolescent:'青少年问题', marriage:'婚姻/伴侣', personality:'人格成长/发展性议题',
@@ -2960,75 +3085,85 @@ function renderAssessmentDetail(a) {
   var html = '';
   html += '<div class="detail-section"><div class="detail-title">来访者基本信息</div><div class="detail-grid">';
   html += renderDetailItem('姓名', a.match_request_name || a.visitor_name || '匿名');
-  html += renderDetailItem('年龄 / 性别', (a.visitor_age ? a.visitor_age + '岁' : '-') + (a.visitor_gender ? ' / ' + a.visitor_gender : ''));
+  html += renderDetailItem('年龄 / 性别', (isPending ? (a.visitor_age_range || '-') : (a.visitor_age ? a.visitor_age + '岁' : '-')) + (a.visitor_gender ? ' / ' + a.visitor_gender : ''));
   html += renderDetailItem('填写身份', a.filled_by === 'parent' ? '家长 / 监护人代填' : '本人填写');
   html += renderDetailItem('职业身份', a.visitor_occupation);
   html += renderDetailItem('所在城市', a.visitor_city);
   html += renderDetailItem('是否咨询过', a.prev_counseling);
   html += renderDetailItem('困扰时长', a.duration);
-  html += renderDetailItem('咨询方式', arrVal(a.preferred_formats).join('、') || '-');
-  html += renderDetailItem('经济承受', mapVal(a.budget, {low:'300元/次以内', mid:'300-600元/次', high:'600-1000元/次', premium:'1000元/次以上', welfare:'希望寻求公益价格咨询'}));
-  html += '</div></div>';
-
-  html += '<div class="detail-section"><div class="detail-title">咨询偏好</div><div class="detail-grid">';
-  html += renderDetailItem('咨询师性别偏好', mapVal(a.gender_pref, prefMap.gender));
-  html += renderDetailItem('咨询师年龄偏好', mapVal(a.age_pref, prefMap.age));
-  html += renderDetailItem('性取向友善需求', mapVal(a.orientation_pref, prefMap.orientation));
-  html += renderDetailItem('沟通风格', mapVal(a.comm_style, prefMap.comm));
-  html += '</div></div>';
-
-  var cnipParts = [];
-  Object.keys(cnipMap).forEach(function(k) {
-    if (a[k]) cnipParts.push(cnipMap[k].label + '：' + mapVal(a[k], cnipMap[k].values));
-  });
-  html += '<div class="detail-section"><div class="detail-title">C-NIP 咨询风格偏好</div><div class="detail-chips">';
-  html += cnipParts.length ? cnipParts.map(function(v) { return '<span class="detail-chip">' + esc(v) + '</span>'; }).join('') : '<span class="detail-chip">未填写</span>';
-  html += '</div></div>';
-
-  // 支持来源 · AI 倾诉情况（选填 · 不计入评估总分）
-  var aiFreqMap = {none:'没用过 / 不会想到找 AI', rare:'很少，偶尔试过', sometimes:'有时，主要仍找身边人', often:'经常，先想到 AI', mostly:'几乎每次，很少跟真人讲'};
-  var aiReplaceMap = {same:'仍会跟身边人说', less:'说得比以前少', replaced:'基本不跟人说了', never:'本来就不怎么跟人讲'};
-  var aiGainMap = {always:'随时都在，不用等', nojudge:'不用担心被评判', clarify:'帮我把事情理顺', noburden:'不用顾及对方的感受', nospill:'说完不会有后续负担'};
-  var aiParts = [];
-  if (a.ai_talk_freq) aiParts.push('会跟 AI 说吗：' + (aiFreqMap[a.ai_talk_freq] || a.ai_talk_freq));
-  if (a.ai_talk_replace) aiParts.push('还会跟身边人说吗：' + (aiReplaceMap[a.ai_talk_replace] || a.ai_talk_replace));
-  var aiGains = arrVal(a.ai_talk_gain);
-  if (aiGains.length) aiParts.push('AI 最帮到你的地方：' + aiGains.map(function(g) { return aiGainMap[g] || g; }).join('、'));
-  var aiHint = '';
-  if (a.ai_talk_freq === 'mostly' && a.ai_talk_replace === 'replaced') {
-    aiHint = '这位来访者目前主要用 AI 倾诉，现实中基本不再与人谈论感受。首次会谈建议先从「跟人说话是什么感觉」入手，不急着处理议题本身。';
-  } else if (a.ai_talk_freq === 'often' || a.ai_talk_freq === 'mostly') {
-    aiHint = '这位来访者习惯先找 AI 倾诉。可以把「AI 能给的、和咨询能给的有什么不同」作为建立关系的切入点。';
-  } else if (aiGains.indexOf('nojudge') >= 0) {
-    aiHint = '这位来访者在 AI 那里最看重「不被评判」。前期请多给接纳与正常化，少做评价与纠正。';
-  } else if (aiGains.indexOf('clarify') >= 0) {
-    aiHint = '这位来访者看重 AI 帮他「把事情理顺」，适合结构化的工作方式（一起梳理脉络、列清单）。';
+  if (!isPending) {
+    html += renderDetailItem('咨询方式', arrVal(a.preferred_formats).join('、') || '-');
+    html += renderDetailItem('经济承受', mapVal(a.budget, {low:'300元/次以内', mid:'300-600元/次', high:'600-1000元/次', premium:'1000元/次以上', welfare:'希望寻求公益价格咨询'}));
   }
-  html += '<div class="detail-section"><div class="detail-title">💬 支持来源 · AI 倾诉情况</div>';
-  html += '<div class="detail-chips" style="margin-bottom:8px">' + (aiParts.length ? aiParts.map(function(v) { return '<span class="detail-chip">' + esc(v) + '</span>'; }).join('') : '<span class="detail-chip">未填写</span>') + '</div>';
-  if (aiHint) html += '<div style="font-size:12px;color:#8A5A2B;line-height:1.8;background:#FFF8E8;border:1px solid #E8C4B8;border-radius:8px;padding:10px 12px">💡 ' + esc(aiHint) + '</div>';
-  html += '<div style="font-size:11px;color:#A09889;line-height:1.7;margin-top:6px">以上为来访者自述，不计入评估分数，仅供首次会谈定向参考。</div>';
-  html += '</div>';
+  html += '</div></div>';
+
+  if (!isPending) {
+    html += '<div class="detail-section"><div class="detail-title">咨询偏好</div><div class="detail-grid">';
+    html += renderDetailItem('咨询师性别偏好', mapVal(a.gender_pref, prefMap.gender));
+    html += renderDetailItem('咨询师年龄偏好', mapVal(a.age_pref, prefMap.age));
+    html += renderDetailItem('性取向友善需求', mapVal(a.orientation_pref, prefMap.orientation));
+    html += renderDetailItem('沟通风格', mapVal(a.comm_style, prefMap.comm));
+    html += '</div></div>';
+
+    var cnipParts = [];
+    Object.keys(cnipMap).forEach(function(k) {
+      if (a[k]) cnipParts.push(cnipMap[k].label + '：' + mapVal(a[k], cnipMap[k].values));
+    });
+    html += '<div class="detail-section"><div class="detail-title">C-NIP 咨询风格偏好</div><div class="detail-chips">';
+    html += cnipParts.length ? cnipParts.map(function(v) { return '<span class="detail-chip">' + esc(v) + '</span>'; }).join('') : '<span class="detail-chip">未填写</span>';
+    html += '</div></div>';
+
+    // 支持来源 · AI 倾诉情况（选填 · 不计入评估总分）
+    var aiFreqMap = {none:'没用过 / 不会想到找 AI', rare:'很少，偶尔试过', sometimes:'有时，主要仍找身边人', often:'经常，先想到 AI', mostly:'几乎每次，很少跟真人讲'};
+    var aiReplaceMap = {same:'仍会跟身边人说', less:'说得比以前少', replaced:'基本不跟人说了', never:'本来就不怎么跟人讲'};
+    var aiGainMap = {always:'随时都在，不用等', nojudge:'不用担心被评判', clarify:'帮我把事情理顺', noburden:'不用顾及对方的感受', nospill:'说完不会有后续负担'};
+    var aiParts = [];
+    if (a.ai_talk_freq) aiParts.push('会跟 AI 说吗：' + (aiFreqMap[a.ai_talk_freq] || a.ai_talk_freq));
+    if (a.ai_talk_replace) aiParts.push('还会跟身边人说吗：' + (aiReplaceMap[a.ai_talk_replace] || a.ai_talk_replace));
+    var aiGains = arrVal(a.ai_talk_gain);
+    if (aiGains.length) aiParts.push('AI 最帮到你的地方：' + aiGains.map(function(g) { return aiGainMap[g] || g; }).join('、'));
+    var aiHint = '';
+    if (a.ai_talk_freq === 'mostly' && a.ai_talk_replace === 'replaced') {
+      aiHint = '这位来访者目前主要用 AI 倾诉，现实中基本不再与人谈论感受。首次会谈建议先从「跟人说话是什么感觉」入手，不急着处理议题本身。';
+    } else if (a.ai_talk_freq === 'often' || a.ai_talk_freq === 'mostly') {
+      aiHint = '这位来访者习惯先找 AI 倾诉。可以把「AI 能给的、和咨询能给的有什么不同」作为建立关系的切入点。';
+    } else if (aiGains.indexOf('nojudge') >= 0) {
+      aiHint = '这位来访者在 AI 那里最看重「不被评判」。前期请多给接纳与正常化，少做评价与纠正。';
+    } else if (aiGains.indexOf('clarify') >= 0) {
+      aiHint = '这位来访者看重 AI 帮他「把事情理顺」，适合结构化的工作方式（一起梳理脉络、列清单）。';
+    }
+    html += '<div class="detail-section"><div class="detail-title">💬 支持来源 · AI 倾诉情况</div>';
+    html += '<div class="detail-chips" style="margin-bottom:8px">' + (aiParts.length ? aiParts.map(function(v) { return '<span class="detail-chip">' + esc(v) + '</span>'; }).join('') : '<span class="detail-chip">未填写</span>') + '</div>';
+    if (aiHint) html += '<div style="font-size:12px;color:#8A5A2B;line-height:1.8;background:#FFF8E8;border:1px solid #E8C4B8;border-radius:8px;padding:10px 12px">💡 ' + esc(aiHint) + '</div>';
+    html += '<div style="font-size:11px;color:#A09889;line-height:1.7;margin-top:6px">以上为来访者自述，不计入评估分数，仅供首次会谈定向参考。</div>';
+    html += '</div>';
+  }
 
   html += '<div class="detail-section"><div class="detail-title">主诉与预期</div>';
   html += '<div class="detail-chips" style="margin-bottom:8px">' + renderDetailChips(a.issues, issueMap) + '</div>';
-  html += '<div class="detail-chips" style="margin-bottom:8px">' + renderDetailChips(a.expects, expectMap, 'warn') + '</div>';
+  if (!isPending) {
+    html += '<div class="detail-chips" style="margin-bottom:8px">' + renderDetailChips(a.expects, expectMap, 'warn') + '</div>';
+  }
   html += '<div class="detail-text">' + esc(a.description || '未填写详细描述') + '</div>';
   html += '</div>';
 
-  html += '<div class="detail-section"><div class="detail-title">症状程度评分</div><div class="req-scores">';
-  [
-    ['情绪低落', a.score_mood], ['焦虑紧张', a.score_anxiety], ['睡眠困难', a.score_sleep],
-    ['功能受损', a.score_function], ['人际紧张', a.score_relation]
-  ].forEach(function(d) {
-    var val = parseInt(d[1]) || 0;
-    var color = val >= 4 ? '#C4654A' : val >= 2 ? '#B8860B' : '#5C7A52';
-    html += '<div class="req-score-item"><span class="req-score-label">' + d[0] + '</span>' +
-      '<div class="req-score-bar"><div class="req-score-fill" style="width:' + (val / 5 * 100) + '%;background:' + color + '"></div></div>' +
-      '<span class="req-score-val" style="color:' + color + '">' + val + '/5</span></div>';
-  });
-  html += '</div><div class="detail-grid" style="margin-top:8px">';
-  html += renderDetailItem('总分', (a.total_score || 0) + '/25');
+  if (!isPending) {
+    html += '<div class="detail-section"><div class="detail-title">症状程度评分</div><div class="req-scores">';
+    [
+      ['情绪低落', a.score_mood], ['焦虑紧张', a.score_anxiety], ['睡眠困难', a.score_sleep],
+      ['功能受损', a.score_function], ['人际紧张', a.score_relation]
+    ].forEach(function(d) {
+      var val = parseInt(d[1]) || 0;
+      var color = val >= 4 ? '#C4654A' : val >= 2 ? '#B8860B' : '#7A5C9E';
+      html += '<div class="req-score-item"><span class="req-score-label">' + d[0] + '</span>' +
+        '<div class="req-score-bar"><div class="req-score-fill" style="width:' + (val / 5 * 100) + '%;background:' + color + '"></div></div>' +
+        '<span class="req-score-val" style="color:' + color + '">' + val + '/5</span></div>';
+    });
+    html += '</div><div class="detail-grid" style="margin-top:8px">';
+    html += renderDetailItem('总分', (a.total_score || 0) + '/25');
+  } else {
+    html += '<div class="detail-section"><div class="detail-title">程度与安全</div><div class="detail-grid">';
+  }
   html += renderDetailItem('程度', a.severity || '-');
   html += renderDetailItemClass('危机安全筛查', cInfo.label + ' · ' + cInfo.summary, cInfo.detailClass);
   html += '</div></div>';
@@ -3037,10 +3172,12 @@ function renderAssessmentDetail(a) {
   html += renderDetailChips(a.specials, specialMap, arrVal(a.specials).length ? 'danger' : '');
   html += '</div></div>';
 
-  var advice = buildReferralAdvice(a);
-  html += '<div class="detail-section"><div class="detail-title">转介匹配建议</div>';
-  html += renderReferralAdvice(a, advice);
-  html += '</div>';
+  if (!isPending) {
+    var advice = buildReferralAdvice(a);
+    html += '<div class="detail-section"><div class="detail-title">转介匹配建议</div>';
+    html += renderReferralAdvice(a, advice);
+    html += '</div>';
+  }
 
   return html;
 }
@@ -3153,7 +3290,6 @@ function loadPanelRequests() {
         : '<span style="color:#856404;background:#FFF3CD;padding:2px 8px;border-radius:4px;font-size:11px">⏳ 待处理</span>';
 
       var issueMap = {emotion:'情绪困扰',relationship:'关系困境',trauma:'创伤经历',growth:'自我成长',adolescent:'青少年问题',marriage:'婚姻/伴侣',personality:'人格成长/发展性议题',crisis:'危机状态',workplace:'职场困扰',eating:'进食障碍',addiction:'成瘾行为',grief:'丧亲哀伤',sexual:'性心理议题',somatic:'心身困扰',family:'家庭系统'};
-      var scoreColors = function(v) { return v >= 4 ? '#C4654A' : v >= 2 ? '#B8860B' : '#5C7A52'; };
       var cInfo = crisisInfo(a.crisis_level);
 
       html += '<div class="request-card' + (isPending ? ' req-pending' : '') + cInfo.cardClass + '">';
@@ -3162,7 +3298,11 @@ function loadPanelRequests() {
 
       // 基本信息行
       html += '<div class="req-meta">';
-      if (a.visitor_age) html += '👤 ' + a.visitor_age + '岁';
+      if (isPending) {
+        if (a.visitor_age_range) html += '👤 ' + esc(a.visitor_age_range);
+      } else if (a.visitor_age) {
+        html += '👤 ' + a.visitor_age + '岁';
+      }
       if (a.visitor_gender && a.visitor_gender !== '不便透露') html += ' · ' + a.visitor_gender;
       if (a.visitor_city) html += ' · 📍' + esc(a.visitor_city);
       if (a.visitor_occupation) html += ' · ' + esc(a.visitor_occupation);
@@ -3170,8 +3310,8 @@ function loadPanelRequests() {
 
       // 简要摘要行（非 pending 也显示）
       html += '<div class="req-meta" style="margin-top:2px">';
-      html += '📞 ' + esc(a.match_request_contact || '-') + ' · ';
-      html += '📊 总分 ' + (a.total_score || 0) + '/25 · ';
+      if (!isPending) html += '📞 ' + esc(a.match_request_contact || '-') + ' · ';
+      if (!isPending && a.total_score != null) html += '📊 总分 ' + a.total_score + '/25 · ';
       html += '🏷 ' + (a.severity || a.severityStandard || '-');
       if (a.duration) html += ' · ⏱ ' + esc(a.duration);
       html += ' · 🕐 ' + formatTime(a.created_at);
@@ -3199,7 +3339,7 @@ function loadPanelRequests() {
                        (vv === 'personality' || vv === 'eating') ? '#7B3F8C;bg:#F8F0FA' :
                        (vv === 'emotion' || vv === 'somatic' || vv === 'grief') ? '#2563EB;bg:#EFF3FF' :
                        (vv === 'sexual') ? '#D94680;bg:#FFF0F5' :
-                       (vv === 'workplace' || vv === 'family') ? '#B8860B;bg:#FFF8EB' : '#5C7A52;bg:#EDF5E9';
+                       (vv === 'workplace' || vv === 'family') ? '#B8860B;bg:#FFF8EB' : '#7A5C9E;bg:#EDF5E9';
               var parts = ci.split(';bg:');
               html += '<span class="req-issue-tag" style="background:' + parts[1] + ';color:' + parts[0] + '">' + esc(issueMap[vv] || vv) + '</span>';
             });
@@ -3207,59 +3347,15 @@ function loadPanelRequests() {
           }
         }
 
-        // 五维症状评分
-        var dims = [
-          ['情绪低落', a.score_mood], ['焦虑紧张', a.score_anxiety], ['睡眠困难', a.score_sleep],
-          ['功能受损', a.score_function], ['人际紧张', a.score_relation]
-        ];
-        html += '<div class="req-scores">';
-        dims.forEach(function(d) {
-          var val = parseInt(d[1]) || 0;
-          var pct = (val / 5 * 100).toFixed(0);
-          html += '<div class="req-score-item"><span class="req-score-label">' + d[0] + '</span>' +
-            '<div class="req-score-bar"><div class="req-score-fill" style="width:' + pct + '%;background:' + scoreColors(val) + '"></div></div>' +
-            '<span class="req-score-val" style="color:' + scoreColors(val) + '">' + val + '/5</span></div>';
-        });
-        html += '</div>';
-
         // 来访自述
         if (a.description) {
           html += '<div class="req-description">💬 ' + esc(a.description) + '</div>';
         }
 
-        // 偏好设置行
+        // 偏好设置行（pending 下仅展示「既往咨询史」这一自填项；budget/方式/偏好等计分输入后端不返回，避免空跑）
         html += '<div class="req-prefs">';
-        if (a.budget) html += '<span class="req-pref-tag">💰 ' + esc({low:'300元/次以内',mid:'300-600元/次',high:'600-1000元/次',premium:'1000元/次以上',welfare:'希望公益价格'}[a.budget] || a.budget) + '</span>';
         if (a.prev_counseling) html += '<span class="req-pref-tag">📋 既往：' + esc(a.prev_counseling) + '</span>';
-        if (a.preferred_formats) {
-          var fmts = typeof a.preferred_formats === 'string' ? a.preferred_formats.split(',') : a.preferred_formats;
-          html += '<span class="req-pref-tag">📡 ' + (fmts || []).map(esc).join('、') + '</span>';
-        }
-        if (a.gender_pref && a.gender_pref !== 'any') html += '<span class="req-pref-tag">👤 倾向：' + esc({male:'希望男性咨询师',female:'希望女性咨询师'}[a.gender_pref] || a.gender_pref) + '</span>';
-        if (a.comm_style) {
-          var csMap = {listening:'倾听型',guided:'引导型',leading:'带动型',collaborative:'对话型',directive:'指导型'};
-          html += '<span class="req-pref-tag">💭 ' + (csMap[a.comm_style] || a.comm_style) + '</span>';
-        }
-        if (a.filled_by === 'parent') html += '<span class="req-pref-tag" style="background:#FFF3E0;color:#E65100">📋 家长代填</span>';
         html += '</div>';
-
-        // C-NIP 偏好（选项集与来访表单 index.html 一致；未收录值按原值展示，避免漏显示）
-        var cnipMap = {
-          cnip_structure: {label:'结构',values:{structured:'结构化',balanced:'两者兼顾',open:'自由探索'}},
-          cnip_emotion: {label:'情感',values:{emotional:'深入感受',balanced:'两者兼顾',rational:'聚焦解决'}},
-          cnip_timefocus: {label:'时间',values:{past:'探讨过去',balanced:'两者兼顾',present:'关注当下'}},
-          cnip_warmth: {label:'立场',values:{warm:'温和支持',balanced:'两者兼顾',direct:'坦诚直接'}},
-          cnip_homework: {label:'作业',values:{yes:'愿意',neutral:'无所谓',no:'不太愿意'}},
-          cnip_relational: {label:'关系',values:{discuss:'想讨论',neutral:'无所谓',skip:'不需要'}}
-        };
-        var cnipParts = [];
-        Object.keys(cnipMap).forEach(function(k) {
-          var v = a[k];
-          if (v) cnipParts.push(cnipMap[k].label + ':' + (cnipMap[k].values[v] || v));
-        });
-        if (cnipParts.length > 0) {
-          html += '<div class="req-cnip">🧩 C-NIP：' + cnipParts.join(' · ') + '</div>';
-        }
       }
 
       // 拒绝理由
@@ -3285,7 +3381,7 @@ function loadPanelRequests() {
         html += '<button class="req-btn req-btn-outline" onclick="markContacted(\'' + a.id + '\')">📞 标记已联系</button>';
       }
       html += '</div>';
-      html += '<div class="assessment-detail" id="assessment-detail-' + a.id + '">' + renderAssessmentDetail(a) + '</div>';
+      html += '<div class="assessment-detail" id="assessment-detail-' + a.id + '">' + renderAssessmentDetail(a, isPending) + '</div>';
       html += '</div>';
     });
     content.innerHTML = html;
@@ -3404,10 +3500,10 @@ var PE_OPTIONS = {
   session_formats: ['线下面询','视频咨询','语音咨询','文字咨询'],
   cnip_styles: ['structured','balanced','open'],
   cnip_emotion: ['emotional','balanced','rational'],
-  cnip_time: ['past','present','future'],
-  cnip_stance: ['warm','neutral','challenging'],
-  cnip_homework: ['regular','occasional','none'],
-  cnip_relational: ['discuss','optional','task-focused']
+  cnip_time: ['past','balanced','present'],
+  cnip_stance: ['warm','balanced','direct'],
+  cnip_homework: ['yes','neutral','no'],
+  cnip_relational: ['discuss','neutral','skip']
 };
 var PE_LABELS = {
   approaches: {'CBT':'认知行为','ACT':'接纳承诺','DBT':'辩证行为','EMDR':'眼动脱敏','精神动力学':'精神动力学','人本主义':'人本主义','存在主义治疗':'存在主义','格式塔':'格式塔','家庭治疗':'家庭治疗','EFT':'EFT情绪聚焦','叙事治疗':'叙事治疗','婚姻伴侣治疗':'婚姻伴侣','游戏治疗':'游戏治疗','表达性艺术治疗':'表达艺术','催眠治疗':'催眠治疗','正念':'正念','躯体治疗':'躯体治疗','短程焦点':'短程焦点','荣格分析':'荣格分析','自体心理学':'自体心理学','人际精神分析':'人际精神分析','意义疗法':'意义疗法','积极心理取向':'积极心理取向'},
@@ -3422,12 +3518,12 @@ var PE_LABELS = {
   gender_identity_friendly: {'顺性别':'顺性别','跨性别':'跨性别','非二元性别':'非二元','性别酷儿':'性别酷儿','性别流动':'性别流动','其他':'其他'},
   comm_styles: {'listening':'倾听型','guided':'引导型','leading':'带动型','collaborative':'对话型','directive':'指导型'},
   session_formats: {'线下面询':'线下面询','视频咨询':'视频咨询','语音咨询':'语音咨询','文字咨询':'文字咨询'},
-  cnip_styles: {'structured':'结构化','balanced':'适中','open':'开放式'},
-  cnip_emotion: {'emotional':'情感聚焦','balanced':'适中','rational':'理性分析'},
-  cnip_time: {'past':'关注过去','present':'关注当下','future':'关注未来'},
-  cnip_stance: {'warm':'温暖支持','neutral':'中立客观','challenging':'适度挑战'},
-  cnip_homework: {'regular':'经常布置','occasional':'偶尔布置','none':'不布置'},
-  cnip_relational: {'discuss':'主动讨论','optional':'按需涉及','task-focused':'聚焦任务'}
+  cnip_styles: {'structured':'结构化引导','balanced':'适度引导','open':'开放探索'},
+  cnip_emotion: {'emotional':'深入感受','balanced':'两者兼顾','rational':'聚焦解决'},
+  cnip_time: {'past':'探讨过去','balanced':'两者兼顾','present':'关注当下'},
+  cnip_stance: {'warm':'温和支持','balanced':'两者兼顾','direct':'坦诚直接'},
+  cnip_homework: {'yes':'常布置','neutral':'偶尔','no':'很少布置'},
+  cnip_relational: {'discuss':'经常讨论','neutral':'偶尔涉及','skip':'较少涉及'}
 };
 
 function initChipGroups() {
@@ -3520,8 +3616,9 @@ function loadCounselorProfile() {
     var _cu = d.credential_updated_at || d.updated_at;
     if (_note && _cu) {
       _note.innerHTML = '资质与认证信息（主资质、附加资质、专项认证、执业证号、证书照片、学历学位证书照片、伦理培训证明材料）可随时更新，保存后平台会在 1–2 个工作日内复核；复核期间不影响你现有的匹配与接单。' +
-        '<br><span style="color:#7A8B72">上次资质更新：' + String(_cu).replace('T', ' ').slice(0, 16) + '</span>';
+        '<br><span style="color:#8B7BA3">上次资质更新：' + String(_cu).replace('T', ' ').slice(0, 16) + '</span>';
     }
+    document.getElementById('pe_supervisor_level').value = d.supervisor_level || '';
     document.getElementById('pe_supervisor_cert').value = d.supervisor_cert || '';
     // 培训资质
     setPeChipValues('extra_credentials', d.extra_credentials);
@@ -3579,6 +3676,8 @@ function loadCounselorProfile() {
     setPeChipValues('cnip_relational', d.cnip_relational);
     // 费用与预约
     document.getElementById('pe_duration').value = (d.session_duration === '50分钟' || d.session_duration === '60分钟' || d.session_duration === '90分钟') ? d.session_duration : (d.session_duration ? '其他' : '50分钟');
+    document.getElementById('pe_duration_other').value = (d.session_duration && d.session_duration !== '50分钟' && d.session_duration !== '60分钟' && d.session_duration !== '90分钟') ? d.session_duration : '';
+    togglePeDurationOther();
     document.getElementById('pe_fee_min').value = d.fee_min || '';
     document.getElementById('pe_fee_level').value = d.fee_budget_level || '';
     document.getElementById('pe_slots').value = d.available_slots || '';
@@ -3623,9 +3722,10 @@ function saveCounselorProfile() {
     gender: document.getElementById('pe_gender').value || null,
     city: document.getElementById('pe_city').value || null,
     credential_level: document.getElementById('pe_credential').value || null,
-    years_experience: document.getElementById('pe_years').value || null,
+    years_experience: parseInt(document.getElementById('pe_years').value) || null,
     education: document.getElementById('pe_education').value || null,
     license_number: document.getElementById('pe_license').value || null,
+    supervisor_level: document.getElementById('pe_supervisor_level').value || null,
     supervisor_cert: document.getElementById('pe_supervisor_cert').value || null,
     extra_credentials: getPeChipValues('extra_credentials'),
     approaches: getPeChipValues('approaches'),
@@ -3652,7 +3752,7 @@ function saveCounselorProfile() {
     cnip_stance: getPeChipValues('cnip_stance'),
     cnip_homework: getPeChipValues('cnip_homework'),
     cnip_relational: getPeChipValues('cnip_relational'),
-    session_duration: document.getElementById('pe_duration').value === '其他' ? (document.getElementById('pe_duration').value) : document.getElementById('pe_duration').value,
+    session_duration: document.getElementById('pe_duration').value === '其他' ? document.getElementById('pe_duration_other').value.trim() : document.getElementById('pe_duration').value,
     fee_min: parseInt(document.getElementById('pe_fee_min').value) || 0,
     fee_budget_level: document.getElementById('pe_fee_level').value || null,
     available_slots: document.getElementById('pe_slots').value || null,

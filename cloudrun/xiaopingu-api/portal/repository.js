@@ -40,9 +40,9 @@ function createPortalRepository(db,source,{identity,assessment,consent,provenanc
    const id=principal?.subject||vid(row.id),visitor=await tx.get(C.visitors,id);
    if(!principal&&visitor)throw new AssessmentError('XG_IDENTITY_CONFLICT','初评身份需核对',409);
    const record={...row,xg_managed:true,visitor_user_id:id,migration_access:'receipt',historical_only:false,match_id:null,current_request_id:null,previous_match_id:null,match_request_cid:null,match_request_status:null,answers:{crisis_screen:['safe','passive','active','action'].includes(row.crisis_level)?row.crisis_level:'safe'},xg_scope_status:blocked(row)?'out_of_scope':'pending_review'};
-   appointments.clearReference(record);
    if(wechatOwner)record.migration_access='wechat';
    if(!principal)await tx.put(C.visitors,id,{visitor_id:id,provider:'intake-receipt',credential_hash:hash,disabled:false,created_at:new Date().toISOString()});
+   appointments.clearReference(record);
    await tx.put(C.intakes,row.id,{assessment_id:row.id,visitor_id:id,claim_hash:hash,created_at:new Date().toISOString()});await tx.put('assessments',row.id,record);return record;
   });
  }
@@ -53,7 +53,16 @@ function createPortalRepository(db,source,{identity,assessment,consent,provenanc
   const now=new Date().toISOString();
   if(patch.match_request_cid){const counselor=await source.get('counselors',patch.match_request_cid);if(!counselor||!counselor.is_active||counselor.review_status!=='approved'||counselor.is_demo)deny('咨询师不可申请');
    if(await appointments.isCounselorBlocked(patch.match_request_cid))throw new AssessmentError('XPG_COUNSELOR_FEEDBACK_BLOCKED','该咨询师正在补齐历史反馈，暂不提供新的匹配',409);
-   const requestId=randomUUID();return source.transaction(async tx=>{const current=await tx.get('assessments',found.id);if(blocked(current))deny('当前初评不开放咨询匹配');if(current.match_id){const cycle=await tx.get(C.matches,current.match_id);if(cycle?.status==='active')throw new AssessmentError('XG_ACTIVE_MATCH_EXISTS','当前周期尚未结案，请先与咨询师核对',409);}
+   const requestId=randomUUID();return source.transaction(async tx=>{const current=await tx.get('assessments',found.id);if(blocked(current))deny('当前初评不开放咨询匹配');if(current.match_id){const cycle=await tx.get(C.matches,current.match_id);if(cycle?.status==='active'){
+     // 重新匹配放行：仅当双方在匹配反馈中一致同意重新匹配时，作废旧周期并允许重新申请。
+     const rematch=await tx.get(C.matchRematches,current.match_id);
+     const both=rematch?.visitor?.action==='request'&&rematch?.counselor?.action==='request';
+     if(!both)throw new AssessmentError('XG_ACTIVE_MATCH_EXISTS','当前周期尚未结案，请先与咨询师核对',409);
+     if(patch.match_request_cid===cycle.counselor_id)throw new AssessmentError('XG_ACTIVE_MATCH_EXISTS','当前咨询师仍为同一人，无需重新匹配',409);
+     // 内联作废旧周期（同一事务内，避免嵌套事务）：标记 closed + 释放 active 配对锁。
+     await tx.put(C.matches,current.match_id,{...cycle,status:'closed',closed_at:now,closing_session_no:cycle.closing_session_no||0,voided_at:now,voided_reason:'rematch',version:(cycle.version||1)+1});
+     await tx.put(C.activeMatches,documentKey(cycle.visitor_id,cycle.counselor_id),{visitor_id:cycle.visitor_id,counselor_id:cycle.counselor_id,match_id:null});
+    }else if(cycle?.status==='closed'&&patch.match_request_cid===cycle.counselor_id){throw new AssessmentError('XG_ACTIVE_MATCH_EXISTS','已与同一咨询师结案，无需重新申请',409);}}
     if(current.appointment_id){
      const booked=await tx.get(C.appointments,current.appointment_id);
      if(booked && ['awaiting_counselor_confirmation','confirmed'].includes(booked.status) && booked.start_at>now)
@@ -113,12 +122,13 @@ function createPortalRepository(db,source,{identity,assessment,consent,provenanc
  async function context(principal,id){await member(principal);requireId(id,'assessment_id');const a=await source.get('assessments',id);if(!a)throw new AssessmentError('XG_NOT_FOUND','初评不存在',404);if(principal.role==='visitor'&&a.visitor_user_id!==principal.subject)deny();if(principal.role==='counselor'&&a.match_request_cid!==principal.subject)deny();const match=a.match_id?await assessment.getMatch(a.match_id):null;if(match)authorizeMatch(principal,match);return {assessment_id:id,match_id:match?.match_id||null,visitor_id:a.visitor_user_id,counselor_id:match?.counselor_id||a.match_request_cid||null,session_no:Math.max(1,match?.last_session_no||0),historical_only:!match};}
  const appointments=require('./appointments').createAppointments({source,scan,approveMatchIn});
  const access=require('./counselor-access').createCounselorAccess({source,directory:()=>scan('counselors',{},2000,{id:true,contact_phone:true,is_demo:true,is_active:true,review_status:true})});
+ const matchFeedback=require('./match-feedback').createMatchFeedback({db,source,assessment});
  async function capabilityVisitor(assessmentId, capability) {
   if(!UUID.test(assessmentId||'')||!equal(capability||'',assessmentId))deny('评估凭证无效');
   const intake=await source.get('assessments',assessmentId),owner=await source.get(C.intakes,assessmentId);
   if(!intake||!owner||intake.migration_access==='wechat'||intake.view_token!==capability)deny('评估凭证无效');
   return {role:'visitor',subject:owner.visitor_id,auth_method:'intake-receipt',aud:'xg-assessment',demo:false,exp:Date.now()+60000};
  }
- return {access,appointments,capabilityVisitor,db,source,scan,member,receipt,historyReceipt,createCounselor,patchCounselor,createIntake,patchIntake,cases,board,context,identity,assessment,consent,provenance};
+ return {access,appointments,matchFeedback,capabilityVisitor,db,source,scan,member,receipt,historyReceipt,createCounselor,patchCounselor,createIntake,patchIntake,cases,board,context,identity,assessment,consent,provenance};
 }
 module.exports={createPortalRepository,UUID,vid};

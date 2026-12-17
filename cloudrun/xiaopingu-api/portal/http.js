@@ -89,6 +89,24 @@ function createPortalHttp({portal,photos,signSession,sessionSecret,readJson,send
    else if(p==='/xg/counselor-context'&&req.method==='GET')sendJson(res,200,await portal.context(session,url.searchParams.get('asid')||url.searchParams.get('assessment_id')));
    else if(p==='/v1/xg/portal/migration'&&req.method==='GET'){
     if(session.role!=='admin')deny();const rows=await portal.scan(C.legacyRecords);sendJson(res,200,{archived_records:rows.length,unlinked_records:rows.filter(x=>x.link_status!=='linked').length,runs:await portal.scan(C.migrationRuns)});
+   }else if(p==='/v1/xg/portal/match-feedback/summary'&&req.method==='GET'){
+    sendJson(res,200,await portal.matchFeedback.summary(session));
+   }else if(p==='/v1/xg/portal/match-feedback/rematch'&&req.method==='POST'){
+    const body=await readJson(req);
+    if(session.role==='visitor'||session.role==='counselor')fields(body,['match_id','action','note']);
+    else deny('仅来访者或咨询师可发起重新匹配');
+    sendJson(res,200,await portal.matchFeedback.rematch(session,body));
+   }else if(p==='/v1/xg/portal/match-feedback'&&['GET','POST'].includes(req.method)){
+    if(req.method==='POST'){
+     const body=await readJson(req);
+     if(session.role==='visitor')fields(body,['match_id','match_fit','will_continue','note']);
+     else if(session.role==='counselor')fields(body,['match_id','demand_fit','willing_accept','note']);
+     else deny('仅来访者或咨询师可提交匹配反馈');
+     sendJson(res,201,await portal.matchFeedback.submit(session,body));
+    }else{
+     const matchId=url.searchParams.get('match_id');
+     sendJson(res,200,await portal.matchFeedback.read(session,matchId));
+    }
    }else if(['/v1/xg/portal/case-config','/v1/xg/portal/close'].includes(p)){
     if(!['counselor','admin'].includes(session.role))deny();
     const body=req.method==='POST'?await readJson(req):Object.fromEntries(url.searchParams);

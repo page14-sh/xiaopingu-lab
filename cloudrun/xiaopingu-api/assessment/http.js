@@ -35,6 +35,22 @@ function createAssessmentHttp({ store, signSession, sessionSecret, identityBridg
     authorizeMatch(principal, match);
     return match;
   }
+  // 循证追踪（四评）过程端点：一阶段（phase1）对真实来访/咨询师暂不开放，admin 放行。
+  // demo 会话走 preview 库的独立实例，不在此拦截范围内。
+  const XUNZHENG_PROCESS_PATHS = [
+    '/v1/xg/events', '/v1/xg/events/start', '/v1/xg/events/abandon',
+    '/v1/xg/trend', '/v1/xg/person-compare', '/v1/xg/prompts/next',
+    '/v1/xg/me/consent', '/v1/xg/me/consent/history',
+    '/v1/xg/case-switch', '/v1/xg/counselor/inbox'
+  ];
+  async function enforceXunzhengPhase(principal, url) {
+    if (principal.role === 'admin') return;
+    if (!XUNZHENG_PROCESS_PATHS.includes(url.pathname)) return;
+    const rollout = await repository.getRollout();
+    if (rollout.xunzheng_phase !== 'phase2') {
+      throw new AssessmentError('XG_XUNZHENG_PHASE1', '循证追踪功能暂未开放，第二阶段上线后可用', 403);
+    }
+  }
   function metadata(match) {
     return Object.fromEntries(['match_id', 'visitor_id', 'counselor_id', 'status', 'opened_at', 'closed_at']
       .map((field) => [field, match[field]]));
@@ -59,6 +75,7 @@ function createAssessmentHttp({ store, signSession, sessionSecret, identityBridg
         return true;
       }
       const principal = await member(session);
+      await enforceXunzhengPhase(principal, url);
       if (await handleLlm({req,res,url,principal,service:store.llm,readJson,sendJson})) return true;
       try {
         if (await handleNotifications({ req, res, url, principal, service: store.notifications, readJson, sendJson })) return true;
@@ -71,7 +88,8 @@ function createAssessmentHttp({ store, signSession, sessionSecret, identityBridg
       if (await handleAssessmentRead({ req, res, url, principal, repository, scopedMatch, sendJson })) return true;
       if (url.pathname === '/v1/xg/bridge/enter' && req.method==='POST'){const body=await readJson(req);fields(body,['asid']);sendJson(res,200,await store.admission.enter(principal,body));
       } else if (url.pathname === '/v1/xg/me' && req.method === 'GET') {
-        sendJson(res, 200, { id: principal.subject, role: principal.role, auth_method:principal.auth_method });
+        const rollout = await repository.getRollout();
+        sendJson(res, 200, { id: principal.subject, role: principal.role, auth_method:principal.auth_method, xunzheng_phase: rollout.xunzheng_phase });
       } else if (url.pathname === '/v1/xg/admin/stats' && req.method === 'GET') {
         if (principal.role !== 'admin') deny();
         for (const key of url.searchParams.keys()) if (!['metric','from','to'].includes(key) || url.searchParams.getAll(key).length !== 1) throw new AssessmentError('XG_BAD_PARAM','统计查询参数不合法',400);

@@ -3,7 +3,12 @@ const { COLLECTIONS: C, AssessmentError, documentKey, requireId, scopeOf, assert
 const { requirePrincipal, authorizeMatch, deny } = require('./authorization');
 const { requireMatch } = require('./event-storage');
 const FLAGS = ['enable_reminder', 'enable_cst', 'emergency_stop', 'collection_paused'];
-const DEFAULTS = Object.freeze({ revision: 0, enable_reminder: false, enable_cst: false, emergency_stop: false, collection_paused: false });
+// 循证追踪（四评）功能阶段开关：phase1 = 仅匹配供需，四评过程对真实来访/咨询师暂不开放；
+// phase2 = 全量开放。默认 phase2（保持向后兼容、不改变既有四评行为），
+// 一阶段试跑由管理界面显式切到 phase1 收敛。
+const PHASE_VALUES = ['phase1', 'phase2'];
+const DEFAULT_PHASE = 'phase2';
+const DEFAULTS = Object.freeze({ revision: 0, enable_reminder: false, enable_cst: false, emergency_stop: false, collection_paused: false, xunzheng_phase: DEFAULT_PHASE });
 function boolPatch(patch, allowed) {
   if (!patch || Object.getPrototypeOf(patch) !== Object.prototype || !Object.keys(patch).length ||
       Object.entries(patch).some(([key, value]) => !allowed.includes(key) || typeof value !== 'boolean')) {
@@ -20,10 +25,14 @@ async function globalIn(tx) {
   if (!row) return { ...DEFAULTS };
   revision(row.revision);
   if (FLAGS.some((key) => typeof row[key] !== 'boolean')) throw new AssessmentError('XG_ROLLOUT_INVALID', '阶段配置不完整', 503);
-  return row;
+  // 旧数据没有 xunzheng_phase 字段时回退默认 phase1，保证可预期。
+  const phase = row.xunzheng_phase === undefined ? DEFAULT_PHASE : row.xunzheng_phase;
+  if (!PHASE_VALUES.includes(phase)) throw new AssessmentError('XG_ROLLOUT_INVALID', '循证追踪阶段取值不合法', 503);
+  return { ...row, xunzheng_phase: phase };
 }
 function globalView(row) {
-  return { revision: row.revision, ...Object.fromEntries(FLAGS.map((key) => [key, row[key]])), safety_always_on: true,
+  return { revision: row.revision, ...Object.fromEntries(FLAGS.map((key) => [key, row[key]])), xunzheng_phase: row.xunzheng_phase,
+    safety_always_on: true,
     stage: row.emergency_stop ? 'emergency_paused' : row.enable_reminder ? 'phase_two' : 'phase_one',
     updated_by: row.updated_by || null, updated_at: row.updated_at || null, reason: row.reason || null };
 }
@@ -63,7 +72,7 @@ function createRolloutRepository(store, { now = () => new Date().toISOString() }
   async function history(tx, scope, matchId, next, previous, actor, reason, action) {
     const id = documentKey(scope, matchId, next.revision);
     if (await tx.get(C.rolloutHistory, id)) throw new AssessmentError('XG_ROLLOUT_HISTORY_CONFLICT', '开关修订历史已存在', 503);
-    const allowed = scope === 'global' ? FLAGS : ['enable_reminder', 'enable_cst'];
+    const allowed = scope === 'global' ? [...FLAGS, 'xunzheng_phase'] : ['enable_reminder', 'enable_cst'];
     const pick = (value) => Object.fromEntries(allowed.map((key) => [key, value[key]]));
     await tx.put(C.rolloutHistory, id, { scope, match_id: matchId, revision: next.revision,
       ...(scope === 'case' ? scopeOf(next) : {}), before: pick(previous), after: pick(next),
@@ -75,7 +84,16 @@ function createRolloutRepository(store, { now = () => new Date().toISOString() }
     async update(principal, { expected_revision, patch, reason }, { rollback = false } = {}) {
       requirePrincipal(principal); if (principal.role !== 'admin') deny();
       revision(expected_revision); const why = reasonText(reason);
-      if (!rollback) boolPatch(patch, FLAGS);
+      // patch 可含布尔 flag 与 xunzheng_phase（枚举），分开校验。
+      const flagPatch = Object.fromEntries(Object.entries(patch || {}).filter(([key]) => key !== 'xunzheng_phase'));
+      const phasePatch = Object.fromEntries(Object.entries(patch || {}).filter(([key]) => key === 'xunzheng_phase'));
+      if (!rollback && Object.keys(flagPatch).length) boolPatch(flagPatch, FLAGS);
+      if (phasePatch.xunzheng_phase !== undefined && !PHASE_VALUES.includes(phasePatch.xunzheng_phase)) {
+        throw new AssessmentError('XG_BAD_PARAM', '循证追踪阶段取值不合法', 400);
+      }
+      if (!rollback && !Object.keys(flagPatch).length && phasePatch.xunzheng_phase === undefined) {
+        throw new AssessmentError('XG_BAD_PARAM', '开关只接受规定的字段', 400);
+      }
       const change = { expected_revision, patch: rollback ? { enable_reminder: false, enable_cst: false, emergency_stop: true } : patch,
         reason: why, actor_id: principal.subject, action: rollback ? 'rollback' : 'configure' };
       return store.transaction(async (tx) => {
