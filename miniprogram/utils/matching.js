@@ -1,46 +1,3 @@
-const config = require('./config');
-
-const fallbackDemoCounselors = [
-  {
-    id: '00000000-0000-4000-8000-000000000001',
-    name: '本地演示咨询师',
-    credential_level: '二级',
-    years_experience: 8,
-    education: '硕士',
-    city: '上海',
-    approaches: ['CBT', 'ACT'],
-    service_settings: ['个体咨询'],
-    specialties: ['emotion', 'relationship'],
-    populations: ['成人', '青少年'],
-    severity_levels: ['轻度', '中度'],
-    session_formats: ['视频咨询', '线下面询'],
-    fee_min: 400,
-    fee_budget_level: 'mid',
-    bio_short: '本地演示账号使用的咨询师档案',
-    is_active: true,
-    review_status: 'approved'
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000002',
-    name: '调试咨询师',
-    credential_level: '心理治疗师',
-    years_experience: 12,
-    education: '博士',
-    city: '杭州',
-    approaches: ['家庭治疗', 'EFT', 'CBT', 'DBT'],
-    service_settings: ['个体咨询', '家庭咨询'],
-    specialties: ['relationship', 'marriage', 'family', 'adolescent', 'crisis'],
-    populations: ['成人', '青少年', '家庭'],
-    severity_levels: ['轻度', '中度', '重度'],
-    session_formats: ['视频咨询', '线下面询'],
-    fee_min: 600,
-    fee_budget_level: 'high',
-    bio_short: '用于展示推荐咨询师排序、危机风险承接和家庭系统方向。',
-    is_active: true,
-    review_status: 'approved'
-  }
-];
-
 function uniq(items) {
   return Array.from(new Set(items.filter(Boolean)));
 }
@@ -232,13 +189,6 @@ function feeText(level, fee) {
     premium: '1000元以上'
   };
   return fee ? `${fee}元/次` : (map[level] || '费用待确认');
-}
-
-function getLocalDemoCounselorIds() {
-  if (Array.isArray(config.localDemoCounselorIds) && config.localDemoCounselorIds.length) {
-    return config.localDemoCounselorIds;
-  }
-  return config.localDemoCounselorId ? [config.localDemoCounselorId] : [];
 }
 
 // ===== 匹配算法 v2.0：3项硬性过滤 + 11维度100分制（与Web端统一）=====
@@ -442,16 +392,7 @@ function scoreCounselor(assessment, counselor) {
 }
 
 function buildCounselorMatches(assessment, counselors, limit = 2) {
-  const demoIds = getLocalDemoCounselorIds();
-  const byId = {};
-  (counselors || []).concat(fallbackDemoCounselors).forEach((c) => {
-    if (c && c.id && !byId[c.id]) byId[c.id] = c;
-  });
-  const source = Object.values(byId).filter((c) => {
-    if (!c || !c.id) return false;
-    if (demoIds.length) return demoIds.includes(c.id);
-    return c.is_active !== false && c.review_status === 'approved';
-  });
+  const source = (counselors || []).filter(c => c && c.id);
 
   return source.map((counselor) => {
     const scored = scoreCounselor(assessment, counselor);
@@ -459,12 +400,13 @@ function buildCounselorMatches(assessment, counselors, limit = 2) {
     if (scored.filtered) {
       return null;
     }
-    const matchScore = Math.min(100, scored.score || (demoIds.includes(counselor.id) ? 35 : 0));
+    const matchScore = Math.min(100, scored.score);
     return {
       ...counselor,
+      name: counselor.name || [counselor.city, '咨询师'].filter(Boolean).join(''),
       matchScore,
       matchDetails: scored.details,
-      match_details_text: scored.details.length ? scored.details.join(' · ') : '本地演示推荐',
+      match_details_text: scored.details.join(' · '),
       fee_text: feeText(counselor.fee_budget_level, counselor.fee_min),
       first_format: (counselor.session_formats || [])[0] || '咨询方式待确认',
       meta_text: [counselor.credential_level, counselor.city, counselor.years_experience ? `${counselor.years_experience}年经验` : ''].filter(Boolean).join(' · ')

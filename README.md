@@ -12,7 +12,24 @@ xiaopingu-lab/
 └── docs/         # 设计与迁移说明
 ```
 
-## CloudBase 演示环境
+## 当前 CloudBase v2 与完整链路体验
+
+当前后端采用 CloudRun + CloudBase NoSQL，源码在 `cloudrun/xiaopingu-api/`；当前 Web 发布源码在 `legacy-web/`。正式数据已迁入独立 v2 数据区，旧库保留。当前系统不使用 `server/` 的 Supabase SQL。
+
+- [v2 源码与准确接口契约](docs/v2-source-and-api.md)
+- [咨询师照片私有存储与发布说明](docs/counselor-photo-storage.md)
+- [咨询师手机号登录与资料分享](docs/counselor-phone-and-sharing.md)
+- [固定账号与平台原页面操作文档](docs/platform-demo-accounts.md)
+- `npm run start:demo`：启动平台原首页 `http://127.0.0.1:8796/`，数据实际写入 CloudBase 合成测试区。
+- `npm run demo:accounts`：首次创建固定演示账号，密码只保存到 `.private/test-chain/platform-accounts.md`，已有账号不会重置。
+- `npm run test:cloudbase`：后端回归测试。
+- [数据迁移与运行说明](specs/v2-cutover/operations.md)
+
+正式网站顶部提供“演示账号登录”，账号认证部署于正式服务，演示数据由后端固定隔离到 preview。来访者、咨询师和测试管理员通过固定账号在原平台页面登录，手动完成初评、匹配、审批、同意和作答。旧流程展示页和一键准备申请接口已停用。真实通知与 LLM 保持关闭。正式默认域名仍需自定义域名完成浏览器访问配置。
+
+下面保留 v1 演示时期的部署说明，仅作历史参考；不要把旧数据同步脚本或 demo 账号用于当前正式服务。T21/T22 旧证据也描述当时的版本，当前迁移与联调证据分别在 `outputs/migration/` 与 `outputs/test-chain/`。
+
+## 历史 v1 CloudBase 演示环境
 
 - 首页与 API：<https://xiaopingu-api-308810-6-1300577165.sh.run.tcloudbase.com/>
 - 首页内管理中心：<https://xiaopingu-api-308810-6-1300577165.sh.run.tcloudbase.com/admin>
@@ -115,7 +132,7 @@ http://127.0.0.1:8080/index.html
 
 ```text
 账号：counselor
-密码：xiaopingu2026（仅本地文件服务）
+密码：<从本机私有配置读取>（仅本地文件服务）
 ```
 
 小程序端：
@@ -124,17 +141,7 @@ http://127.0.0.1:8080/index.html
 用微信开发者工具打开 miniprogram/ 目录
 ```
 
-当前小程序开发配置指向 CloudRun 的微信域名。正式发布前仍需在微信后台绑定 CloudBase 环境和合法请求域名，并把演示用 `/wechat/login` 切换为 `wx.cloud` 原生身份。
-
-开发者工具本地调试时，小程序当前会访问：
-
-```text
-http://192.168.3.54:8787
-http://127.0.0.1:8787
-http://localhost:8787
-```
-
-其中 `192.168.3.54` 是当前机器的局域网 IP。换机器或换 Wi-Fi 后，请让本地 agent 先用 `ifconfig`/系统网络信息确认新 IP，并更新 `miniprogram/utils/config.js` 的 `apiBase`、`supabaseUrl` 和 `localApiHosts`。
+服务号二维码、网页版「我的评估」菜单、微信网页授权和真机验收步骤见[微信入口接入说明](docs/wechat-entry.md)。
 
 ## 数据后端
 

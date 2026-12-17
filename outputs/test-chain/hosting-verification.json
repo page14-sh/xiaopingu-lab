@@ -1,0 +1,130 @@
+{
+  "checked_at": "2026-10-26T18:56:17.511Z",
+  "verified": 31,
+  "files": [
+    {
+      "path": "a1-dashboard.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "a2-alerts.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "a3-scales.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "admin.html",
+      "sha256": "d6a2d75a4d3c9ca671b069299210938fe3c7df1bed81f1c4bf88c138635e1094"
+    },
+    {
+      "path": "assets/confirm-action.js",
+      "sha256": "6c5788622785f574407fff1525fbd7187d1ff37c44c002d54a16fa01b419d607"
+    },
+    {
+      "path": "assets/demo-accounts.js",
+      "sha256": "cd50516c08187a88a6cc1208f0f997def58d083b5b580c85cbce63b0f02b3188"
+    },
+    {
+      "path": "assets/v2-portal.css",
+      "sha256": "3422c933e72cbd1352692f981afd13f9058e5cac9d7e8ed776d08e00aa82af9e"
+    },
+    {
+      "path": "assets/v2-portal.js",
+      "sha256": "a6a88dd3495f7fc9b0b43adc276377ad179635c66b828ebcd35cc9b7b6f95643"
+    },
+    {
+      "path": "assets/xg-config.js",
+      "sha256": "b8b3b43fa9e66b2a6c6e83329358f2fe39d8575f3df9f729af9e46bd9151318c"
+    },
+    {
+      "path": "assets/xg-ui.css",
+      "sha256": "19c42b0fdfd7ae38bd6b5b406a48f40a28b77f7b0a433c38b7ef1d72b6aa0c5c"
+    },
+    {
+      "path": "c1-work.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "c2-fill.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "c3-inbox.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "c4-cst.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "c5-trend.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "c6-switch.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "c7-dims.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "counselor.html",
+      "sha256": "8da50c6ab279bb68d4dbe511c50a0046903f7e6b9d730fe70221d4371fa48b35"
+    },
+    {
+      "path": "index.html",
+      "sha256": "6e2535055f48e8dbf6a060d7e47bb6d77dcdc86f638ad6eec7752cb68bf53e56"
+    },
+    {
+      "path": "my-assessment.html",
+      "sha256": "441931bb0192aed5c04141d4442bcb531bf515039d9162d333e936749b51418e"
+    },
+    {
+      "path": "portal.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "session.html",
+      "sha256": "c876d7e8500ec8fa6285412911ac492e57481496985c68c37ec6efcc2e84d832"
+    },
+    {
+      "path": "supabase-config.js",
+      "sha256": "fdf637b0d86f6aba21a7f0072b2aa2724e0e962944ed29dbb38eff0c52568c77"
+    },
+    {
+      "path": "v1-consent.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "v2-prompts.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "v3-fill.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "v4-done.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "v5-records.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "v6-follow.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    },
+    {
+      "path": "web-auth.js",
+      "sha256": "5702b6bdd77242681272c7d8b69e1d0d9c9a992c71647fc4fbdbb81a73505ddd"
+    },
+    {
+      "path": "xg.html",
+      "sha256": "cbb4299c4771a5d6fc00bfbaa2fd3a27c5d65a28d49809b05fe8ea9312a7b4e2"
+    }
+  ]
+}

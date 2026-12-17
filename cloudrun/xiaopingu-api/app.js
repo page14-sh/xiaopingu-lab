@@ -1,4 +1,21 @@
 const crypto = require('crypto');
+const { mutationPatch } = require('./legacy-security');
+const { createCloudBaseAssessmentStore } = require('./assessment/cloudbase-store');
+const { createAssessmentRepository } = require('./assessment/repository');
+const { createIdentityRepository } = require('./assessment/identity-repository');
+const { createConsentRepository } = require('./assessment/consent');
+const { createProvenanceRepository } = require('./assessment/provenance');
+const { createEventLifecycle } = require('./assessment/event-lifecycle');
+const { createFollowupRepository } = require('./assessment/followups');
+const { createNotificationWorker } = require('./assessment/notification-worker');
+const { createNotificationService } = require('./assessment/notification-service');
+const { createStatisticsRepository } = require('./assessment/statistics');
+const { createLlmWorker } = require('./assessment/llm-worker');
+const { createLlmService } = require('./assessment/llm-service');
+const { createAssessmentHttp } = require('./assessment/http');
+const {createAdmissionBridge}=require('./assessment/admission');
+const { AUDIENCE } = require('./assessment/authorization');
+const { findCounselorByCredential, normalizeCredential, LoginRateLimiter } = require('./portal/login-code');
 
 const TABLES = new Set([
   'assessments',
@@ -17,7 +34,7 @@ const DEMO_COUNSELOR_ALIASES = {
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization,apikey,content-type,prefer,x-counselor-token',
+  'Access-Control-Allow-Headers': 'authorization,apikey,content-type,prefer,x-counselor-token,x-assessment-token',
   'Access-Control-Max-Age': '600'
 };
 
@@ -44,13 +61,13 @@ function sendJson(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
-function readJson(req) {
+function readJson(req, maxBytes = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size > 1024 * 1024) {
+      if (size > maxBytes) {
         reject(Object.assign(new Error('Request body is too large'), { statusCode: 413 }));
         req.destroy();
         return;
@@ -93,7 +110,9 @@ function verifySession(token, secret) {
   if (!safeEqual(parts[1], expected)) return null;
   try {
     const payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
-    if (!payload || !payload.role || !payload.exp || payload.exp <= Date.now()) return null;
+    if (!payload || !['visitor', 'counselor', 'admin'].includes(payload.role) ||
+        typeof payload.subject !== 'string' || !payload.subject ||
+        !Number.isFinite(payload.exp) || payload.exp <= Date.now()) return null;
     return payload;
   } catch (_error) {
     return null;
@@ -156,6 +175,12 @@ function publicCounselor(row) {
   delete output.license_number;
   delete output.review_note;
   delete output.reviewed_by;
+  delete output.photo_license;
+  delete output.photo_diploma;
+  delete output.photo_ethics;
+  delete output.wx_openid;
+  delete output.wx_bind_token;
+  delete output.consent;
   if (!output.contact_wechat_public) delete output.contact_wechat;
   if (!output.contact_phone_public) delete output.contact_phone;
   if (!output.contact_email_public) delete output.contact_email;
@@ -196,7 +221,7 @@ async function authorizeRowsForRead(store, table, rows, params, session) {
     if (session && session.role === 'counselor') {
       return rows
         .filter((row) => row.match_request_cid === session.subject || row.selected_counselor_id === session.subject)
-        .map(publicRow);
+        .map((row) => { const out = publicRow(row); delete out.consent; return out; });
     }
     const capability = exactFilter(params, 'view_token') || exactFilter(params, 'id');
     if (!capability) return null;
@@ -233,6 +258,8 @@ async function authorizeMutation(store, table, rows, params, session) {
   if (session && session.role === 'admin') return true;
   if (session && session.role === 'counselor') {
     if (table === 'counselors') return rows.every((row) => row.id === session.subject);
+    const owner=(await store.list('counselors')).find(row=>row.id===session.subject);
+    if(!owner||owner.is_active!==true||owner.review_status!=='approved')return false;
     if (table === 'assessments') {
       return rows.every((row) => row.match_request_cid === session.subject || row.selected_counselor_id === session.subject);
     }
@@ -255,20 +282,59 @@ function sanitizeCreate(table, input) {
   const now = new Date().toISOString();
   const row = sanitizePlainValue(input);
   delete row._id;
+  delete row.xg_managed;
   if (table === 'assessments') {
     row.id = row.id || uuid();
     row.view_token = row.id;
     row.created_at = row.created_at || now;
+    for(const key of ['visitor_user_id','visitor_id','match_id','match_request_reviewed_by','match_request_reviewed_at','match_request_reviewed_note'])delete row[key];
+    row.match_request_status = row.match_request_cid ? 'pending' : null;
+    // 知情同意存档：仅接受三个布尔分项，规范化后落库（审计留痕）
+    if (row.consent !== undefined) {
+      const c = row.consent;
+      if (!c || typeof c !== 'object') {
+        delete row.consent;
+      } else {
+        row.consent = {
+          confirm_read: c.confirm_read === true,
+          confirm_sensitive: c.confirm_sensitive === true,
+          confirm_contact: c.confirm_contact === true,
+          agreed_at: typeof c.agreed_at === 'string' ? c.agreed_at : now
+        };
+      }
+    } else {
+      delete row.consent;
+    }
   } else if (table === 'counselors') {
     row.id = row.id || uuid();
     row.edit_token = crypto.randomBytes(24).toString('base64url');
     row.review_status = 'pending';
     row.is_active = false;
+    row.is_demo = false;
+    delete row.role;
+    delete row.permissions;
+    row.needs_deep_review = row.has_violation === '是' || row.has_incident === '是';
     row.created_at = row.created_at || now;
     row.updated_at = now;
     delete row.review_note;
     delete row.reviewed_at;
     delete row.reviewed_by;
+    // 知情同意存档：仅接受三个布尔分项，规范化后落库（审计留痕）
+    if (row.consent !== undefined) {
+      const c = row.consent;
+      if (!c || typeof c !== 'object') {
+        delete row.consent;
+      } else {
+        row.consent = {
+          confirm_read: c.confirm_read === true,
+          confirm_sensitive: c.confirm_sensitive === true,
+          confirm_ethics: c.confirm_ethics === true,
+          agreed_at: typeof c.agreed_at === 'string' ? c.agreed_at : now
+        };
+      }
+    } else {
+      delete row.consent;
+    }
   } else {
     row.id = row.id || uuid();
     row.created_at = row.created_at || now;
@@ -293,20 +359,22 @@ async function canCreate(store, table, row, session) {
     return false;
   }
   if (table === 'assessments' || table === 'counselors') return true;
-  if (table === 'sessions') {
-    const assessments = await store.list('assessments');
-    return assessments.some((item) => item.id === row.assessment_id && item.view_token === row.assessment_id);
-  }
-  if (table === 'pcoms_ratings') {
-    const sessions = await store.list('sessions');
-    return sessions.some((item) => item.id === row.session_id);
-  }
   return false;
 }
 
 function createRequestHandler(options) {
   const { store, adminPassword, demoCounselorPassword, sessionSecret, demoMode } = options;
+  const xgHandler = createAssessmentHttp({ store, signSession, sessionSecret,
+    identityBridge: options.identityBridge, serviceSecrets: options.serviceSecrets, readJson, sendJson,
+    demoCounselorIds: Object.values(DEMO_COUNSELOR_ALIASES) });
 
+  const portalHandler=options.portalEnabled&&store.portal?require('./portal/http').createPortalHttp({portal:store.portal,photos:options.photos,signSession,sessionSecret,readJson,sendJson}):null;
+  const accessHandler=options.portalEnabled&&store.portal?.access?require('./portal/access-http').createAccessHttp({portal:store.portal,photos:options.photos,signSession,sessionSecret,readJson,sendJson}):null;
+  const officialOAuth = options.portalEnabled && store.portal && require('./portal/official-oauth').createOfficialOAuth({
+    source: store.portal.source, signSession, sessionSecret, readJson, sendJson, provider: options.officialOAuthProvider
+  });
+  // 咨询师登录失败限流（内存，单实例部署）：短登录码仅 6 位数字，无限流可被爆破
+  const loginLimiter = new LoginRateLimiter();
   return async function handler(req, res) {
     try {
       if (req.method === 'OPTIONS') {
@@ -317,6 +385,19 @@ function createRequestHandler(options) {
 
       const url = new URL(req.url || '/', 'http://127.0.0.1');
       const session = sessionFromRequest(req, sessionSecret);
+      if(options.cutoverReady===false&&!['GET','OPTIONS'].includes(req.method)&&!url.pathname.startsWith('/auth/')){sendJson(res,503,{message:'新版正在迁移校验，请稍后再试'});return;}
+
+      if (session?.auth_method === 'counselor-phone' && !url.pathname.startsWith('/auth/')) {
+        if (!store.portal?.access) throw Object.assign(new Error('登录服务暂不可用'), { statusCode: 503 });
+        await store.portal.access.validatePhone(session);
+      }
+      if (accessHandler && await accessHandler(req,res,url,session)) return;
+      if (session && ['xpg-counselor-password-setup', 'xpg-counselor-profile'].includes(session.aud)) {
+        sendJson(res,403,{message:'此凭证仅限指定的改密或资料填写操作'});return;
+      }
+      if (officialOAuth && await officialOAuth(req, res, url)) return;
+      if (portalHandler && await portalHandler(req,res,url,session)) return;
+      if (await xgHandler(req, res, url, session)) return;
 
       if (req.method === 'GET' && url.pathname === '/health') {
         sendJson(res, 200, { ok: true, mode: 'cloudbase-nosql' });
@@ -329,24 +410,41 @@ function createRequestHandler(options) {
           sendJson(res, 401, { message: '管理员凭据无效' });
           return;
         }
-        const token = signSession({ role: 'admin', subject: 'admin', exp: Date.now() + 2 * 60 * 60 * 1000 }, sessionSecret);
+        const token = signSession({ role: 'admin', subject: 'admin', aud: AUDIENCE,
+          auth_method: 'admin-password', demo: false, exp: Date.now() + 2 * 60 * 60 * 1000 }, sessionSecret);
         sendJson(res, 200, { token, expires_in: 7200 });
         return;
       }
 
       if (req.method === 'POST' && url.pathname === '/auth/counselor') {
         const body = await readJson(req);
+        const credential = normalizeCredential(body.credential);
+        const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()
+          || String(req.socket && req.socket.remoteAddress || '');
+        if (!loginLimiter.allowed(ip, credential)) {
+          sendJson(res, 429, { message: '登录尝试过多，请 15 分钟后再试' });
+          return;
+        }
         const counselors = await store.list('counselors');
-        let counselor = counselors.find((item) => safeEqual(item.edit_token, body.credential));
+        // 凭证优先匹配完整编辑码（老链接/老输法照常），其次匹配 6 位短登录码
+        const matched = findCounselorByCredential(counselors, credential);
+        let counselor = matched.counselor;
+        let usedDemo = false;
         if (!counselor && demoMode && demoCounselorPassword && safeEqual(body.password, demoCounselorPassword)) {
-          const counselorId = DEMO_COUNSELOR_ALIASES[String(body.credential || '').trim()];
+          const counselorId = DEMO_COUNSELOR_ALIASES[credential];
           counselor = counselors.find((item) => item.id === counselorId);
+          usedDemo = true;
         }
         if (!counselor) {
+          loginLimiter.recordFailure(ip, credential);
           sendJson(res, 401, { message: '咨询师凭据无效' });
           return;
         }
-        const token = signSession({ role: 'counselor', subject: counselor.id, exp: Date.now() + 24 * 60 * 60 * 1000 }, sessionSecret);
+        loginLimiter.reset(credential);
+        const token = signSession({ role: 'counselor', subject: counselor.id, aud: AUDIENCE,
+          auth_method: usedDemo ? 'demo' : (matched.via === 'login-code' ? 'counselor-login-code' : 'counselor-edit'),
+          demo: usedDemo || counselor.is_demo === true || Object.values(DEMO_COUNSELOR_ALIASES).includes(counselor.id),
+          exp: Date.now() + 24 * 60 * 60 * 1000 }, sessionSecret);
         sendJson(res, 200, { token, counselor: publicRow(counselor), expires_in: 86400 });
         return;
       }
@@ -371,7 +469,7 @@ function createRequestHandler(options) {
       }
 
       if (req.method === 'GET') {
-        const rows = filterRows(await store.list(table), url.searchParams);
+        const rows = filterRows((await store.list(table)).filter((row) => !row.xg_managed), url.searchParams);
         const allowed = await authorizeRowsForRead(store, table, rows, url.searchParams, session);
         if (!allowed) {
           sendJson(res, 403, { message: '无权读取该资源' });
@@ -408,14 +506,19 @@ function createRequestHandler(options) {
         delete patch._id;
         delete patch.id;
         delete patch.edit_token;
+        delete patch.xg_managed;
         const rows = filterRows(await store.list(table), url.searchParams);
+        if (rows.some((row) => row.xg_managed)) {
+          sendJson(res, 403, { message: '四评来源记录须经专用接口操作' }); return;
+        }
         if (!(await authorizeMutation(store, table, rows, url.searchParams, session))) {
           sendJson(res, 403, { message: '无权修改该资源' });
           return;
         }
+        const permittedPatch = mutationPatch(table, patch, rows, session);
         const updated = [];
         for (const row of rows) {
-          const next = { ...patch, updated_at: new Date().toISOString() };
+          const next = { ...permittedPatch, updated_at: new Date().toISOString() };
           await store.update(table, row._id, next);
           updated.push(publicRow({ ...row, ...next }));
         }
@@ -429,6 +532,9 @@ function createRequestHandler(options) {
           return;
         }
         const rows = filterRows(await store.list(table), url.searchParams);
+        if (rows.some((row) => row.xg_managed)) {
+          sendJson(res, 403, { message: '四评来源记录须经专用接口操作' }); return;
+        }
         for (const row of rows) await store.remove(table, row._id);
         sendJson(res, 200, []);
         return;
@@ -439,7 +545,7 @@ function createRequestHandler(options) {
       console.error('request failed', {
         name: error && error.name,
         message: error && error.message,
-        path: req.url,
+        path: (req.url||'').split('?')[0],
         method: req.method
       });
       sendJson(res, error.statusCode || 500, { message: error.statusCode ? error.message : '服务暂时不可用' });
@@ -447,8 +553,34 @@ function createRequestHandler(options) {
   };
 }
 
-function createCloudBaseStore(db) {
-  return {
+function createCloudBaseStore(db, { notificationProvider, llmProvider } = {}) {
+  const xgStore = createCloudBaseAssessmentStore(db);
+  const consent = createConsentRepository(xgStore);
+  const store = {
+    // Internal cycle-scoped persistence. Not exposed via TABLES / generic REST.
+    assessment: createAssessmentRepository(xgStore),
+    identity: createIdentityRepository(xgStore),
+    admission: createAdmissionBridge(xgStore,consent),
+    consent,
+    lifecycle: createEventLifecycle(xgStore, consent),
+    followups: createFollowupRepository(xgStore),
+    statistics: createStatisticsRepository(xgStore),
+    llmWorker: createLlmWorker(xgStore,{provider:llmProvider}),
+    llm: createLlmService(xgStore),
+    notificationWorker: createNotificationWorker(xgStore, { provider: notificationProvider }),
+    notifications: createNotificationService(xgStore, { validateCounselor: async (id) => {
+      const result = await db.collection('counselors').where({ id }).limit(2).get();
+      return !result.code && Array.isArray(result.data) && result.data.length === 1 && result.data[0].is_active === true &&
+        result.data[0].review_status === 'approved' && !result.data[0].is_demo && !Object.values(DEMO_COUNSELOR_ALIASES).includes(id);
+    } }),
+    provenance: createProvenanceRepository(xgStore),
+    async findById(table, id) {
+      if (!TABLES.has(table) || typeof id !== 'string') throw new Error('Invalid lookup');
+      const result = await db.collection(table).where({ id }).limit(2).get();
+      if (result.code || !Array.isArray(result.data)) throw new Error('Lookup failed');
+      if (result.data.length > 1) throw new Error('Ambiguous record identity');
+      return result.data[0] || null;
+    },
     async list(table) {
       const rows = [];
       const pageSize = 100;
@@ -470,6 +602,8 @@ function createCloudBaseStore(db) {
       return db.collection(table).doc(documentId).remove();
     }
   };
+  store.portal=require('./portal/repository').createPortalRepository(db,xgStore,store);
+  return store;
 }
 
 module.exports = {

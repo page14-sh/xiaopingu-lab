@@ -143,6 +143,7 @@
   <view class="bottom-spacer"></view>
 
   <view class="bottom-actions">
+    <button wx:if="{{loginError}}" class="action-btn secondary" bindtap="login">{{loginError}}</button>
     <button class="action-btn primary" bindtap="startAssessment">开始心理评估</button>
     <button class="action-btn secondary" bindtap="openRecords">我的填写记录</button>
   </view>

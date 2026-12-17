@@ -305,7 +305,7 @@ Page({
       recommendedCounselors: []
     });
 
-    app.ensureVisitor().then((visitor) => {
+    app.ensureVisitor().then(() => {
       const issues = this.data.issueOptions.filter((i) => i.active).map((i) => i.value);
       const formats = this.data.formatOptions.filter((i) => i.active).map((i) => i.value);
       const expects = this.data.expectOptions.filter((i) => i.active).map((i) => i.value);
@@ -361,16 +361,12 @@ Page({
         user_agent: 'wechat-miniprogram'
       };
 
-      return createAssessment(visitor, payload).then((assessment) => {
-        wx.setStorageSync('xpg_last_assessment', assessment);
-        return listApprovedCounselors().then((counselors) => ({ assessment, counselors, visitor }));
+      return createAssessment(payload).then((assessment) => {
+        return listApprovedCounselors().then((counselors) => ({ assessment, counselors }));
       });
-    }).then(({ assessment, counselors, visitor }) => {
+    }).then(({ assessment, counselors }) => {
       const matches = buildCounselorMatches(assessment, counselors, 2);
       const advice = buildReferralAdvice(assessment);
-      wx.setStorageSync(`xpg_matches_${assessment.id}`, matches);
-      wx.setStorageSync(`xpg_referral_advice_${assessment.id}`, advice.cards);
-      this.currentVisitor = visitor;
       this.setData({
         submittedAssessment: assessment,
         referralAdviceCards: advice.cards,
@@ -391,28 +387,15 @@ Page({
     const counselorName = e.currentTarget.dataset.name;
     const assessment = this.data.submittedAssessment;
     if (!assessment || !assessment.id || !counselorId) return;
-    const visitor = this.currentVisitor || {};
 
     this.setData({ selectingCounselor: true });
     updateAssessment(assessment.id, {
       match_request_name: assessment.visitor_name || '微信来访者',
-      match_request_contact: visitor.openid || assessment.visitor_openid || '',
       match_request_cid: counselorId,
-      match_request_status: 'pending',
       selected_counselor_id: counselorId,
       selected_counselor_name: counselorName,
       selected_at: new Date().toISOString()
     }).then(() => {
-      const updated = {
-        ...assessment,
-        match_request_name: assessment.visitor_name || '微信来访者',
-        match_request_contact: visitor.openid || assessment.visitor_openid || '',
-        match_request_cid: counselorId,
-        match_request_status: 'pending',
-        selected_counselor_id: counselorId,
-        selected_counselor_name: counselorName
-      };
-      wx.setStorageSync('xpg_last_assessment', updated);
       wx.showModal({
         title: '已提交申请',
         content: `已选择 ${counselorName}，对应咨询师工作台会收到这条待处理申请。`,
