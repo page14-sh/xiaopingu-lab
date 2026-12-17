@@ -195,6 +195,7 @@ function createMatchFeedback({ db, source, assessment }) {
       return {
         visitor_summary: summarizeSide(visitor),
         counselor_submitted: !!counselor,
+        mismatch: !!mismatch,
         other_mismatch: !!otherMismatch,
         rematch
       };

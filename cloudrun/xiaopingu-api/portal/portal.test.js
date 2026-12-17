@@ -122,6 +122,23 @@ test('rematch: mismatch feedback unlocks bilateral request/decline, admin sees r
  assert.equal(dec.status,200);assert.equal(dec.output.my_action,'decline');assert.equal(dec.output.both_requested,false);
 });
 
+test('rematch: counselor-only mismatch exposes own signal and unlocks unilateral request',async()=>{
+ const f=fixture(),i=await intake(f),cid=randomUUID();
+ await f.portal.createCounselor({id:cid,name:'Synthetic counselor',is_active:true,review_status:'approved'});
+ const pending=await f.portal.patchIntake(i.row,{match_request_cid:cid},{role:'visitor',principal:i.principal});
+ const counselor={role:'counselor',subject:cid,aud:'xg-assessment',auth_method:'counselor-edit',demo:false,exp:Date.now()+60000};
+ const approved=await f.portal.patchIntake(pending,{match_request_status:'approved'},{role:'counselor',principal:counselor});
+ const mid=approved.match_id;
+ // 仅咨询师填不接案（来访未反馈）
+ await f.request('/v1/xg/portal/match-feedback',{match_id:mid,demand_fit:'mismatch',willing_accept:'no',note:''},counselor);
+ // 咨询师读：自己的 mismatch 信号为 true（来访未反馈，other_mismatch 为 false）
+ const cRead=await f.request('/v1/xg/portal/match-feedback?match_id='+mid,null,counselor);
+ assert.equal(cRead.status,200);assert.equal(cRead.output.mismatch,true);assert.equal(cRead.output.other_mismatch,false);
+ // 咨询师可单方发起重新匹配
+ const rm=await f.request('/v1/xg/portal/match-feedback/rematch',{match_id:mid,action:'request'},counselor);
+ assert.equal(rm.status,200);assert.equal(rm.output.my_action,'request');assert.equal(rm.output.both_requested,false);
+});
+
 test('rematch: both agree then visitor can re-apply to a different counselor (old cycle voided)',async()=>{
  const f=fixture(),i=await intake(f),cid=randomUUID(),cid2=randomUUID();
  await f.portal.createCounselor({id:cid,name:'A',is_active:true,review_status:'approved'});
