@@ -87,3 +87,64 @@ test('match feedback: visitor/counselor each submit once; counselor sees summary
  // 非 admin 不能读汇总
  assert.equal((await f.request('/v1/xg/portal/match-feedback/summary',null,counselor)).status,403);
 });
+
+test('rematch: mismatch feedback unlocks bilateral request/decline, admin sees raw state',async()=>{
+ const f=fixture(),i=await intake(f),cid=randomUUID();await f.portal.createCounselor({id:cid,name:'Synthetic counselor',is_active:true,review_status:'approved'});
+ const pending=await f.portal.patchIntake(i.row,{match_request_cid:cid},{role:'visitor',principal:i.principal});
+ const counselor={role:'counselor',subject:cid,aud:'xg-assessment',auth_method:'counselor-edit',demo:false,exp:Date.now()+60000};
+ const approved=await f.portal.patchIntake(pending,{match_request_status:'approved'},{role:'counselor',principal:counselor});
+ const admin={role:'admin',subject:'admin',aud:'xg-assessment',auth_method:'admin-password',demo:false,exp:Date.now()+60000};
+ const mid=approved.match_id;
+ // 无 mismatch 时不允许发起重新匹配
+ assert.equal((await f.request('/v1/xg/portal/match-feedback/rematch',{match_id:mid,action:'request'},i.principal)).status,409);
+ // 来访填不匹配
+ await f.request('/v1/xg/portal/match-feedback',{match_id:mid,match_fit:'mismatch',will_continue:'no',note:'对不上'},i.principal);
+ // 咨询师读：看到 other_mismatch=true
+ const cRead0=await f.request('/v1/xg/portal/match-feedback?match_id='+mid,null,counselor);
+ assert.equal(cRead0.status,200);assert.equal(cRead0.output.other_mismatch,true);
+ // 来访发起重新匹配
+ const rm=await f.request('/v1/xg/portal/match-feedback/rematch',{match_id:mid,action:'request'},i.principal);
+ assert.equal(rm.status,200);assert.equal(rm.output.my_action,'request');
+ // 咨询师也发起 → 双方一致
+ const rm2=await f.request('/v1/xg/portal/match-feedback/rematch',{match_id:mid,action:'request'},counselor);
+ assert.equal(rm2.status,200);assert.equal(rm2.output.both_requested,true);
+ // 咨询师读：双方一致可见
+ const cRead1=await f.request('/v1/xg/portal/match-feedback?match_id='+mid,null,counselor);
+ assert.equal(cRead1.output.rematch.both_requested,true);
+ // 来访读：能看到咨询师接案结论（结论级，不脱敏）
+ const vRead=await f.request('/v1/xg/portal/match-feedback?match_id='+mid,null,i.principal);
+ assert.equal(vRead.output.counselor_conclusion,null); // 咨询师尚未填反馈，结论为空
+ // admin 读汇总：mismatch 计数正确
+ const sum=await f.request('/v1/xg/portal/match-feedback/summary',null,admin);
+ assert.equal(sum.status,200);assert.equal(sum.output.mismatch_count,1);assert.equal(sum.output.items[0].visitor_mismatch,true);
+ // 拒绝权：咨询师可改投 decline
+ const dec=await f.request('/v1/xg/portal/match-feedback/rematch',{match_id:mid,action:'decline'},counselor);
+ assert.equal(dec.status,200);assert.equal(dec.output.my_action,'decline');assert.equal(dec.output.both_requested,false);
+});
+
+test('rematch: both agree then visitor can re-apply to a different counselor (old cycle voided)',async()=>{
+ const f=fixture(),i=await intake(f),cid=randomUUID(),cid2=randomUUID();
+ await f.portal.createCounselor({id:cid,name:'A',is_active:true,review_status:'approved'});
+ await f.portal.createCounselor({id:cid2,name:'B',is_active:true,review_status:'approved'});
+ const pending=await f.portal.patchIntake(i.row,{match_request_cid:cid},{role:'visitor',principal:i.principal});
+ const counselor={role:'counselor',subject:cid,aud:'xg-assessment',auth_method:'counselor-edit',demo:false,exp:Date.now()+60000};
+ const approved=await f.portal.patchIntake(pending,{match_request_status:'approved'},{role:'counselor',principal:counselor});
+ const mid=approved.match_id;
+ // 来访填不匹配，咨询师填不匹配
+ await f.request('/v1/xg/portal/match-feedback',{match_id:mid,match_fit:'mismatch',will_continue:'no',note:''},i.principal);
+ await f.request('/v1/xg/portal/match-feedback',{match_id:mid,demand_fit:'mismatch',willing_accept:'no',note:''},counselor);
+ // 未一致同意前，重新申请被拒
+ await assert.rejects(()=>f.portal.patchIntake(approved,{match_request_cid:cid2},{role:'visitor',principal:i.principal}),{code:'XG_ACTIVE_MATCH_EXISTS'});
+ // 双方一致同意重新匹配
+ await f.request('/v1/xg/portal/match-feedback/rematch',{match_id:mid,action:'request'},i.principal);
+ await f.request('/v1/xg/portal/match-feedback/rematch',{match_id:mid,action:'request'},counselor);
+ // 来访重新选新咨询师 → 旧周期作废，新申请 pending
+ const re=await f.portal.patchIntake(approved,{match_request_cid:cid2},{role:'visitor',principal:i.principal});
+ assert.equal(re.match_id,null);assert.equal(re.match_request_status,'pending');assert.equal(re.match_request_cid,cid2);
+ const oldCycle=await f.source.get(C.matches,mid);
+ assert.equal(oldCycle.status,'closed');assert.equal(oldCycle.voided_reason,'rematch');
+ // 新咨询师审批通过 → 新周期
+ const counselor2={role:'counselor',subject:cid2,aud:'xg-assessment',auth_method:'counselor-edit',demo:false,exp:Date.now()+60000};
+ const approved2=await f.portal.patchIntake(re,{match_request_status:'approved'},{role:'counselor',principal:counselor2});
+ assert.ok(approved2.match_id);assert.notEqual(approved2.match_id,mid);
+});

@@ -49,7 +49,16 @@ function createPortalRepository(db,source,{identity,assessment,consent,provenanc
   const now=new Date().toISOString();
   if(patch.match_request_cid){const counselor=await source.get('counselors',patch.match_request_cid);if(!counselor||!counselor.is_active||counselor.review_status!=='approved'||counselor.is_demo)deny('咨询师不可申请');
    if(await appointments.isCounselorBlocked(patch.match_request_cid))throw new AssessmentError('XPG_COUNSELOR_FEEDBACK_BLOCKED','该咨询师正在补齐历史反馈，暂不提供新的匹配',409);
-   const requestId=randomUUID();return source.transaction(async tx=>{const current=await tx.get('assessments',found.id);if(blocked(current))deny('当前初评不开放咨询匹配');if(current.match_id){const cycle=await tx.get(C.matches,current.match_id);if(cycle?.status==='active')throw new AssessmentError('XG_ACTIVE_MATCH_EXISTS','当前周期尚未结案，请先与咨询师核对',409);}
+   const requestId=randomUUID();return source.transaction(async tx=>{const current=await tx.get('assessments',found.id);if(blocked(current))deny('当前初评不开放咨询匹配');if(current.match_id){const cycle=await tx.get(C.matches,current.match_id);if(cycle?.status==='active'){
+     // 重新匹配放行：仅当双方在匹配反馈中一致同意重新匹配时，作废旧周期并允许重新申请。
+     const rematch=await tx.get(C.matchRematches,current.match_id);
+     const both=rematch?.visitor?.action==='request'&&rematch?.counselor?.action==='request';
+     if(!both)throw new AssessmentError('XG_ACTIVE_MATCH_EXISTS','当前周期尚未结案，请先与咨询师核对',409);
+     if(patch.match_request_cid===cycle.counselor_id)throw new AssessmentError('XG_ACTIVE_MATCH_EXISTS','当前咨询师仍为同一人，无需重新匹配',409);
+     // 内联作废旧周期（同一事务内，避免嵌套事务）：标记 closed + 释放 active 配对锁。
+     await tx.put(C.matches,current.match_id,{...cycle,status:'closed',closed_at:now,closing_session_no:cycle.closing_session_no||0,voided_at:now,voided_reason:'rematch',version:(cycle.version||1)+1});
+     await tx.put(C.activeMatches,documentKey(cycle.visitor_id,cycle.counselor_id),{visitor_id:cycle.visitor_id,counselor_id:cycle.counselor_id,match_id:null});
+    }else if(cycle?.status==='closed'&&patch.match_request_cid===cycle.counselor_id){throw new AssessmentError('XG_ACTIVE_MATCH_EXISTS','已与同一咨询师结案，无需重新申请',409);}}
     const prior=current.current_request_id&&await tx.get(C.requests,current.current_request_id);const reuse=prior?.status==='pending'&&prior.counselor_id===patch.match_request_cid;const rid=reuse?prior.request_id:requestId;
     if(!reuse)await tx.put(C.requests,rid,{request_id:rid,assessment_id:current.id,visitor_id:owner.visitor_id,counselor_id:patch.match_request_cid,status:'pending',created_at:now});
     const next={...current,...patch,visitor_user_id:owner.visitor_id,current_request_id:rid,previous_match_id:current.match_id||current.previous_match_id||null,match_id:null,match_request_status:'pending',historical_only:false,updated_at:now};await tx.put('assessments',current.id,next);return next;

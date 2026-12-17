@@ -86,7 +86,10 @@ const labels={
   has_note:'有文字反馈',submitted_by:'提交人',side:'反馈侧',visitor:'来访侧反馈',counselor:'咨询师侧反馈（内部观察）',
   visitor_summary:'来访侧汇总',counselor_submitted:'咨询师侧已提交',fit:'对得上',partial:'一般',mismatch:'对不上',
   will_continue_yes:'愿意继续',will_continue_unsure:'不确定',will_continue_no:'不愿继续',
-  accept_yes:'愿意接案',accept_unsure:'不确定',accept_no:'不愿接案',total:'提交数',visitor_stats:'来访侧统计',counselor_stats:'咨询师侧统计',items:'反馈明细'
+  accept_yes:'愿意接案',accept_unsure:'不确定',accept_no:'不愿接案',total:'提交数',visitor_stats:'来访侧统计',counselor_stats:'咨询师侧统计',items:'反馈明细',
+  // 重新匹配协商（第一阶段）
+  counselor_conclusion:'咨询师接案意愿',other_mismatch:'对方认为不匹配',rematch:'重新匹配协商',my_action:'我的意向',other_action:'对方意向',
+  both_requested:'双方均同意重新匹配',requested:'希望重新匹配',declined:'拒绝重新匹配',mismatch_count:'存在不匹配的个案数'
 };
 async function login(){clear('进入咨询记录');main.append(el('p','新旧记录统一保存在这里。旧完整链接可查历史；填写新卡片需使用独立填写凭证。'));const tabs=card('选择身份');for(const [r,n]of [['visitor','来访者'],['counselor','咨询师'],['admin','管理员']])button(n,()=>{role=r;login();},tabs);
  const box=card({visitor:'来访者填写凭证',counselor:'咨询师编辑码',admin:'管理员密码'}[role]);const accountMode=SUPABASE_CONFIG.accountLogin===true;const input=field(accountMode?'账号':'凭证',accountMode?'text':'password',box);input.autocomplete=accountMode?'username':'off';const password=accountMode?field('密码','password',box):null;
@@ -115,15 +118,16 @@ const sourceNames={assessments:'旧初评',sessions:'旧咨询记录',pcoms_rati
 // 第一阶段最小过程信号：匹配反馈（独立于四评事件流）。
 // 来访侧 3 题：对得上/愿意继续/一句话；咨询师侧 3 题：诉求匹配/愿意接/一句话（内部观察，仅管理端可见）。
 async function matchFeedback(m){const d=await api('/v1/xg/portal/match-feedback?match_id='+encodeURIComponent(m.match_id));clear(role==='counselor'?'匹配反馈（内部观察）':'匹配反馈');button('返回周期',()=>cycle(m));
+ const rematchBox=()=>renderRematch(m,d);
  if(role==='visitor'){
-  if(d.visitor){const c=card('你已提交的匹配反馈');renderData(d.visitor,c);return;}
+  if(d.visitor){const c=card('你已提交的匹配反馈');renderData(d.visitor,c);await renderRematch(m,d);return;}
   main.append(el('p','第一次匹配完成后，请简短反馈一下：这位咨询师是否与你想解决的问题对得上。此反馈用于优化平台匹配准确性。'));
   const fit=field('这位咨询师和你（来访）想解决的问题对得上吗？','select');fit.append(new Option('请选择',''));for(const [v,t]of [['fit','对得上'],['partial','一般'],['mismatch','对不上']])fit.append(new Option(t,v));
   const cont=field('你愿意继续和 TA 咨询吗？','select');cont.append(new Option('请选择',''));for(const [v,t]of [['yes','愿意'],['unsure','不确定'],['no','不愿意']])cont.append(new Option(t,v));
   const note=field('一句话：哪里对得上、哪里不对？（可选）','textarea');note.maxLength=500;
   button('提交反馈',async()=>{if(!fit.value||!cont.value){error('请选择匹配程度和是否继续');return;}await api('/v1/xg/portal/match-feedback',{match_id:m.match_id,match_fit:fit.value,will_continue:cont.value,note:note.value.trim()});await matchFeedback(m);},main,'提交后不可重复修改');
  }else if(role==='counselor'){
-  if(d.counselor_submitted){main.append(el('p','你已提交本条个案的匹配反馈（内部观察数据，仅平台管理端可见）。'));if(d.visitor_summary){const c=card('来访侧反馈汇总（简洁呈现）');renderData(d.visitor_summary,c);}return;}
+  if(d.counselor_submitted){main.append(el('p','你已提交本条个案的匹配反馈（内部观察数据，仅平台管理端可见）。'));if(d.visitor_summary){const c=card('来访侧反馈汇总（简洁呈现）');renderData(d.visitor_summary,c);}await renderRematch(m,d);return;}
   main.append(el('p','第一次匹配确认后，请简短反馈来访诉求与你的擅长是否匹配。此反馈为内部观察数据，仅平台管理端可见，来访不会看到。'));
   const fit=field('这个来访的诉求，和你的擅长方向对得上吗？','select');fit.append(new Option('请选择',''));for(const [v,t]of [['fit','对得上'],['partial','一般'],['mismatch','对不上']])fit.append(new Option(t,v));
   const cont=field('你愿意接这个个案吗？','select');cont.append(new Option('请选择',''));for(const [v,t]of [['yes','愿意'],['unsure','不确定'],['no','不愿意']])cont.append(new Option(t,v));
@@ -131,7 +135,29 @@ async function matchFeedback(m){const d=await api('/v1/xg/portal/match-feedback?
   button('提交反馈',async()=>{if(!fit.value||!cont.value){error('请选择匹配程度和是否接案');return;}await api('/v1/xg/portal/match-feedback',{match_id:m.match_id,demand_fit:fit.value,willing_accept:cont.value,note:note.value.trim()});await matchFeedback(m);},main,'提交后不可重复修改');
  }else{main.append(el('p','仅来访者与咨询师可提交匹配反馈。'));}
 }
-async function matchFeedbackSummary(){clear('匹配反馈（测试阶段数据）');button('返回档案',home);const d=await api('/v1/xg/portal/match-feedback/summary');const vs=card('来访侧汇总');renderData(d.visitor_stats,vs);const cs=card('咨询师侧汇总');renderData(d.counselor_stats,cs);if(!d.items.length)main.append(el('p','暂无匹配反馈数据。'));for(const it of d.items){const c=card('个案 '+it.match_id.slice(0,12));if(it.visitor){const v=el('article');v.append(el('h3','来访侧'));renderData(it.visitor,v);c.append(v);}else c.append(el('p','来访侧：未提交'));if(it.counselor){const v=el('article');v.append(el('h3','咨询师侧（内部观察，完整可见）'));renderData(it.counselor,v);c.append(v);}else c.append(el('p','咨询师侧：未提交'));}}
+// 重新匹配协商：告知彼此对方结论，双方可发起/拒绝重新匹配。
+async function renderRematch(m,d){
+ const rm=d.rematch||{};
+ const box=card('重新匹配协商');
+ const mine=d.mismatch||false, other=d.other_mismatch||false;
+ if(other){
+  const warn=el('p', role==='visitor'?'咨询师认为此匹配不合适，或不愿接案。双方可自由选择重新匹配。':'来访认为此匹配不合适，或不愿继续。双方可自由选择重新匹配。');
+  warn.className='rematch-hint';box.append(warn);
+ }
+ if(rm.both_requested){box.append(el('p','双方均已同意重新匹配。来访可返回「我的咨询档案」重新选择咨询师发起申请。','rematch-hint'));return;}
+ const myAct=rm.my_action;
+ if(myAct){
+  box.append(el('p','你已'+(myAct==='request'?'发起重新匹配':'拒绝重新匹配')+(rm.my_at?'（'+rm.my_at.slice(0,16).replace('T',' ')+'）':'')));
+  if(rm.other_action){box.append(el('p','对方已'+(rm.other_action==='request'?'同意重新匹配':'拒绝重新匹配')));}
+  else box.append(el('p','等待对方回应。'));
+  return;
+ }
+ // 未表态：提供发起/拒绝按钮（仅当存在不匹配信号时）
+ if(!other && !mine){box.append(el('p','当前匹配双方均未表达不匹配，无需重新匹配。'));return;}
+ button('希望重新匹配',async()=>{await api('/v1/xg/portal/match-feedback/rematch',{match_id:m.match_id,action:'request',note:''});await matchFeedback(m);},box,'告知对方你希望重新匹配');
+ button('拒绝重新匹配（维持当前匹配）',async()=>{if(!await window.XPG_CONFIRM('确认拒绝重新匹配，维持当前匹配关系？','确认拒绝'))return;await api('/v1/xg/portal/match-feedback/rematch',{match_id:m.match_id,action:'decline',note:''});await matchFeedback(m);},box,'拒绝重新匹配，保持当前匹配');
+}
+async function matchFeedbackSummary(){clear('匹配反馈（测试阶段数据）');button('返回档案',home);const d=await api('/v1/xg/portal/match-feedback/summary');const vs=card('来访侧汇总');renderData(d.visitor_stats,vs);const cs=card('咨询师侧汇总');renderData(d.counselor_stats,cs);if(typeof d.mismatch_count==='number'){const mc=card('重新匹配关注');mc.append(el('p','存在不匹配信号的个案数：'+d.mismatch_count+'（任一方「对不上/不愿继续/不愿接案」即计入）。'));}if(!d.items.length)main.append(el('p','暂无匹配反馈数据。'));for(const it of d.items){const c=card('个案 '+it.match_id.slice(0,12));if(it.visitor_mismatch||it.counselor_mismatch){const f=el('p',(it.visitor_mismatch?'来访':'')+(it.visitor_mismatch&&it.counselor_mismatch?'、':'')+(it.counselor_mismatch?'咨询师':'')+' 表达不匹配，需关注重新匹配。');f.className='rematch-hint';c.append(f);}if(it.visitor){const v=el('article');v.append(el('h3','来访侧'));renderData(it.visitor,v);c.append(v);}else c.append(el('p','来访侧：未提交'));if(it.counselor){const v=el('article');v.append(el('h3','咨询师侧（内部观察，完整可见）'));renderData(it.counselor,v);c.append(v);}else c.append(el('p','咨询师侧：未提交'));}}
 async function cycle(m){activeCase=m;clear(m.status==='closed'?'结案与随访':'咨询周期');button('返回档案',home,main,'回到工作台首页');main.append(el('p','周期编号：'+m.match_id.slice(0,12)));if(role!=='admin'&&m.status==='active')button(role==='counselor'?'匹配反馈（内部观察）':'匹配反馈',()=>matchFeedback(m),main,role==='counselor'?'反馈来访诉求与擅长是否匹配，仅平台管理端可见':'反馈匹配是否准确，用于优化平台匹配');const box=card('本次记录');const n=field('咨询节次','number',box);n.min='0';n.step='1';n.value=m.status==='closed'?m.closing_session_no:Math.max(1,m.last_session_no||0);n.disabled=m.status==='closed';
  if(role==='visitor'){button('评估知情说明',()=>consent('assessment'),box,'查看并签署评估用途的知情说明');button('结束与随访知情说明',()=>consent('followup'),box,'查看并签署结束随访用途的知情说明');}
  const choices=el('div');box.append(choices);async function prompts(scope){choices.replaceChildren();const r=await api('/v1/xg/prompts/next?'+new URLSearchParams({match_id:m.match_id,session_no:n.value,scope}));if(r.out_of_scope){choices.append(el('p','当前不开放作答，请联系咨询师核对后续安排。'));return;}for(const p of r.prompts||[])button(names[p.scale_code]||p.scale_code,()=>form(p),choices);if(!r.prompts?.length)choices.append(el('p','暂无可填写卡片。可能尚未同意、已填写、未到随访时间，或平台暂未开放。'));}

@@ -13,6 +13,69 @@ const COUNSELOR_QUESTIONS = ['demand_fit', 'willing_accept', 'note'];
 
 function createMatchFeedback({ db, source, assessment }) {
   const collection = COLLECTIONS.matchFeedback;
+  const rematchCollection = COLLECTIONS.matchRematches;
+
+  // 重新匹配协商（第一阶段）：任一方表达不匹配后，双方可发起/拒绝重新匹配。
+  // 每侧一票，记录 request（希望重新匹配）或 decline（拒绝重新匹配）。
+  // 双方都 request 即达成一致，来访可重新选择咨询师发起申请。
+  // 不自动关闭周期：最终重新匹配由来访通过既有申请-审批流程完成。
+  const REMATCH_ACTIONS = ['request', 'decline'];
+
+  function rematchSide(principal) {
+    return principal.role === 'visitor' ? 'visitor' : principal.role === 'counselor' ? 'counselor' : null;
+  }
+
+  async function getRematch(matchId) {
+    const row = await source.get(rematchCollection, matchId);
+    return row || null;
+  }
+
+  function rematchView(row, principal) {
+    if (!row) return { requested: false, declined: false, both_requested: false };
+    const otherSide = principal.role === 'visitor' ? 'counselor' : principal.role === 'counselor' ? 'visitor' : null;
+    const me = row[principal.role] || null;
+    const other = otherSide ? row[otherSide] : null;
+    return {
+      my_action: me?.action || null,
+      my_at: me?.at || null,
+      other_action: other?.action || null,
+      other_at: other?.at || null,
+      both_requested: !!(row.visitor?.action === 'request' && row.counselor?.action === 'request'),
+      visitor_requested: row.visitor?.action === 'request',
+      counselor_requested: row.counselor?.action === 'request',
+      visitor_declined: row.visitor?.action === 'decline',
+      counselor_declined: row.counselor?.action === 'decline'
+    };
+  }
+
+  async function rematch(principal, body) {
+    requirePrincipal(principal);
+    const side = rematchSide(principal);
+    if (!side) deny('仅来访者或咨询师可发起重新匹配');
+    const matchId = requireId(body.match_id, 'match_id');
+    const action = body.action;
+    if (!REMATCH_ACTIONS.includes(action)) {
+      throw new AssessmentError('XG_BAD_PARAM', '重新匹配动作不合法', 400);
+    }
+    const note = typeof body.note === 'string' ? body.note.slice(0, 500) : '';
+    const match = await assessment.getMatch(matchId);
+    authorizeMatch(principal, match);
+    // 仅在不匹配信号出现后开放重新匹配协商，避免正常周期被误操作。
+    const { visitor, counselor } = await getByMatch(matchId);
+    if (!mismatchSignal('visitor', visitor) && !mismatchSignal('counselor', counselor)) {
+      throw new AssessmentError('XG_NO_MISMATCH', '当前匹配双方均未表达不匹配，无需重新匹配', 409);
+    }
+    return source.transaction(async (tx) => {
+      const existing = await tx.get(rematchCollection, matchId) || {};
+      const next = {
+        ...existing,
+        match_id: matchId,
+        [side]: { action, at: new Date().toISOString(), note, by: principal.subject }
+      };
+      await tx.put(rematchCollection, matchId, next);
+      return rematchView(next, principal);
+    });
+  }
 
   async function scan(filter, max = 2000) {
     const rows = [];
@@ -39,6 +102,16 @@ function createMatchFeedback({ db, source, assessment }) {
       has_note: typeof row.note === 'string' && row.note.trim().length > 0,
       submitted_at: row.submitted_at ?? null
     };
+  }
+
+  // 结论级「不匹配」信号：任一方认为对不上 / 不愿继续 / 不愿接案，即为需要协商重新匹配的信号。
+  // 该信号只对结论级开放（来访见咨询师是否愿意接案、咨询师见来访是否愿继续），不泄露原文。
+  function mismatchSignal(side, row) {
+    if (!row) return null;
+    if (side === 'visitor') {
+      return row.match_fit === 'mismatch' || row.will_continue === 'no';
+    }
+    return row.demand_fit === 'mismatch' || row.willing_accept === 'no';
   }
 
   async function getByMatch(matchId) {
@@ -94,15 +167,45 @@ function createMatchFeedback({ db, source, assessment }) {
     const match = await assessment.getMatch(requireId(matchId, 'match_id'));
     authorizeMatch(principal, match);
     const { visitor, counselor } = await getByMatch(matchId);
+    const rematchState = await getRematch(matchId);
+    // 双方结论级信号：用于告知彼此「对方认为不匹配/不愿继续」，触发可重新匹配的协商。
+    const otherMismatch = principal.role === 'visitor'
+      ? mismatchSignal('counselor', counselor)
+      : principal.role === 'counselor'
+        ? mismatchSignal('visitor', visitor)
+        : null;
+    const mismatch = principal.role === 'visitor'
+      ? mismatchSignal('visitor', visitor)
+      : principal.role === 'counselor'
+        ? mismatchSignal('counselor', counselor)
+        : null;
+    const rematch = rematchView(rematchState, principal);
     if (principal.role === 'visitor') {
-      return { visitor: visitor ? { match_fit: visitor.match_fit, will_continue: visitor.will_continue, note: visitor.note, submitted_at: visitor.submitted_at } : null };
+      // 来访可见：自己的反馈 + 咨询师结论级接案意愿（不脱敏结论，便于协商重新匹配）。
+      return {
+        visitor: visitor ? { match_fit: visitor.match_fit, will_continue: visitor.will_continue, note: visitor.note, submitted_at: visitor.submitted_at } : null,
+        counselor_conclusion: counselor ? { demand_fit: counselor.demand_fit, willing_accept: counselor.willing_accept } : null,
+        mismatch: !!mismatch,
+        other_mismatch: !!otherMismatch,
+        rematch
+      };
     }
     if (principal.role === 'counselor') {
       // 咨询师只见自己个案的来访侧汇总，不见原始答案；咨询师侧反馈仅内部，不回看。
-      return { visitor_summary: summarizeSide(visitor), counselor_submitted: !!counselor };
+      return {
+        visitor_summary: summarizeSide(visitor),
+        counselor_submitted: !!counselor,
+        other_mismatch: !!otherMismatch,
+        rematch
+      };
     }
     if (principal.role === 'admin') {
-      return { visitor, counselor };
+      return {
+        visitor, counselor,
+        visitor_mismatch: mismatchSignal('visitor', visitor),
+        counselor_mismatch: mismatchSignal('counselor', counselor),
+        rematch: rematchState
+      };
     }
     deny();
   }
@@ -125,7 +228,9 @@ function createMatchFeedback({ db, source, assessment }) {
         visitor_id: match?.visitor_id || pair.visitor?.submitted_by || null,
         counselor_id: match?.counselor_id || null,
         visitor: pair.visitor || null,
-        counselor: pair.counselor || null
+        counselor: pair.counselor || null,
+        visitor_mismatch: mismatchSignal('visitor', pair.visitor || null),
+        counselor_mismatch: mismatchSignal('counselor', pair.counselor || null)
       });
     }
     // 来访侧归类统计（测试阶段看匹配准确率用）
@@ -149,10 +254,12 @@ function createMatchFeedback({ db, source, assessment }) {
       else if (r.willing_accept === 'unsure') counselorStats.accept_unsure += 1;
       else if (r.willing_accept === 'no') counselorStats.accept_no += 1;
     }
-    return { visitor_stats: visitorStats, counselor_stats: counselorStats, items: list };
+    return { visitor_stats: visitorStats, counselor_stats: counselorStats,
+      mismatch_count: list.filter((x) => x.visitor_mismatch || x.counselor_mismatch).length,
+      items: list };
   }
 
-  return { submit, read, summary, getByMatch };
+  return { submit, read, summary, getByMatch, rematch, getRematch };
 }
 
 module.exports = { createMatchFeedback };
