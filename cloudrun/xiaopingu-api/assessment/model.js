@@ -1,6 +1,7 @@
 const { createHash } = require('node:crypto');
 
 const COLLECTIONS = Object.freeze({
+  visitorAccounts: 'xg_visitor_accounts',
   counselorAccounts: 'xg_counselor_accounts',
   counselorInvites: 'xg_counselor_invites',
   matches: 'xg_matches',

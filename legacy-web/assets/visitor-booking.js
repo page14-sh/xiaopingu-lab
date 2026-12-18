@@ -71,7 +71,7 @@
     // Reuse the existing receipt exchange, never promote a report URL to a write credential.
     async function restore() {
       const credential = localStorage.getItem('xpg_v2_visitor_credential');
-      if (!credential || sessionStorage.getItem('xpg_official_token') || localStorage.getItem('xpg_demo_active') === '1') return false;
+      if (!credential || visitorAccount() || sessionStorage.getItem('xpg_official_token') || localStorage.getItem('xpg_demo_active') === '1') return false;
       const r = await fetch(SUPABASE_CONFIG.url + '/auth/visitor-receipt', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential })
       });
@@ -88,6 +88,7 @@
       if (error.status === 401 || error.status === 403) {
         area.replaceChildren();
         status.textContent = '请使用本次初评的来访者身份登录，再从咨询档案进入预约。';
+        add(area, 'a', '来访者登录', 'btn block').href = 'index.html?login=1&next=records';
         add(area, 'a', '使用填写凭证登录', 'btn ghost block').href = 'portal.html?role=visitor';
       } else {
         status.textContent = error.message || '连接失败，请刷新核对预约状态。';

@@ -1,6 +1,7 @@
 // CloudBase v2 REST compatibility configuration. No Supabase deployment is used.
 var SUPABASE_CONFIG = {
   enableDataCollection: true,
+  officialWebOrigin: 'https://www.xpgpsy.com',
   url: 'https://xiaopingu-assessment-308810-6-1300577165.sh.run.tcloudbase.com',
   anonKey: ''
 };
@@ -31,8 +32,51 @@ function officialVisitorToken() {
   return sessionStorage.getItem('xpg_official_token') || '';
 }
 
+// Browser accounts use per-tab sessions, distinct from demo and WeChat identities.
+var ACCOUNT_SESSION_KEY = 'xpg_web_visitor';
+function visitorAccount() {
+  if (localStorage.getItem('xpg_demo_active') === '1' || officialVisitorToken()) return null;
+  var raw = sessionStorage.getItem(ACCOUNT_SESSION_KEY);
+  if (!raw) return null;
+  try {
+    var account = JSON.parse(raw);
+    if (account && typeof account.token === 'string' && /^web_[0-9a-f-]{36}$/.test(account.visitor_id)) return account;
+  } catch (error) { console.warn('已清理无效的来访者登录信息'); }
+  sessionStorage.removeItem(ACCOUNT_SESSION_KEY);
+  return null;
+}
+
+function clearVisitorAccount() {
+  var account = visitorAccount();
+  sessionStorage.removeItem(ACCOUNT_SESSION_KEY);
+  if (!account) return;
+  for (const storage of [sessionStorage, localStorage]) {
+    for (const key of Object.keys(storage)) {
+      if (key.endsWith(':' + account.visitor_id) || key.startsWith('xpg_v2_draft_' + account.visitor_id + '_')) storage.removeItem(key);
+    }
+  }
+}
+
+async function logoutVisitorAccount() {
+  try {
+    await fetch(SUPABASE_CONFIG.url + '/auth/visitor-account/logout', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:'{}', signal:AbortSignal.timeout(12000)
+    });
+  } catch (error) { console.warn('未连接到账号服务，已在本机退出。'); }
+  finally { clearVisitorAccount(); location.replace('index.html'); }
+}
+
 function visitorCacheKey(key) {
-  return officialVisitorToken() ? key + ':' + sessionStorage.getItem('xpg_official_subject') : key;
+  var subject = officialVisitorToken() ? sessionStorage.getItem('xpg_official_subject') : visitorAccount()?.visitor_id;
+  return subject ? key + ':' + subject : key;
+}
+
+// A restored browser snapshot may belong to the account that just signed out.
+if (window.addEventListener) {
+  const initialAccount = visitorAccount()?.visitor_id;
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && (initialAccount || visitorAccount())) location.reload();
+  });
 }
 
 function currentApiToken() {
@@ -40,7 +84,7 @@ function currentApiToken() {
     var page=location.pathname.split('/').pop();
     if(page==='admin.html'||/^a[0-9]/.test(page))return sessionStorage.getItem(XPG_ADMIN_TOKEN_KEY)||'';
     if(page==='counselor.html'||/^c[0-9]/.test(page))return localStorage.getItem(XPG_COUNSELOR_TOKEN_KEY)||'';
-    return officialVisitorToken() || localStorage.getItem('xpg_v2_visitor_token') || '';
+    return officialVisitorToken() || visitorAccount()?.token || localStorage.getItem('xpg_v2_visitor_token') || '';
   } catch (_error) {
     return '';
   }
@@ -55,7 +99,7 @@ function currentApiToken() {
     if(target.origin!==api.origin||(target.pathname!==api.pathname&&target.pathname.indexOf(api.pathname.replace(/\/$/,'')+'/')!==0))return nativeFetch(resource,options);
     var next=Object.assign({},options||{}),headers=new Headers(next.headers||{}),token=currentApiToken(),path=target.pathname.slice(api.pathname.replace(/\/$/,'').length);
     if(!token&&localStorage.getItem('xpg_demo_active')==='1')token='xpgdemo.unauthenticated';
-    var initial=path==='/rest/v1/assessments'&&next.method==='POST'&&!officialVisitorToken();
+    var initial=path==='/rest/v1/assessments'&&next.method==='POST'&&!officialVisitorToken()&&!visitorAccount();
     if(initial){var body=JSON.parse(next.body),claim=credential();(Array.isArray(body)?body:[body]).forEach(function(row){row.client_claim_secret=claim;});next.body=JSON.stringify(body);}
     var supplied=headers.get('Authorization')||'';if(token&&(!supplied||/^Bearer\s*$/.test(supplied)||supplied==='Bearer '+SUPABASE_CONFIG.anonKey))headers.set('Authorization','Bearer '+token);
     next.headers=headers;var response=await nativeFetch(resource,next);

@@ -43,9 +43,11 @@ window.XpgOfficialEntry = (() => {
   }
 
   function open(showRecord) {
+    // Only the registered callback origin can finish official-account OAuth.
+    if (location.origin !== SUPABASE_CONFIG.officialWebOrigin) return false;
     const params = new URLSearchParams(location.search);
     const callback = params.has('state') || params.has('code');
-    if (localStorage.getItem('xpg_demo_active') === '1' || params.get('legacy') === '1' ||
+    if ((!callback && visitorAccount() && (params.has('aid') || params.has('mine'))) || localStorage.getItem('xpg_demo_active') === '1' || params.get('legacy') === '1' ||
         (!callback && !/MicroMessenger/i.test(navigator.userAgent))) return false;
 
     const target = params.get('aid') || params.get('asid') || '';

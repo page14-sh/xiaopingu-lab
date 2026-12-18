@@ -67,6 +67,7 @@
   .wx img{width:88px;height:88px;border-radius:8px;flex-shrink:0;border:1px solid #DCE8D6;background:#fff}
 </style>
 <link rel="stylesheet" href="assets/visitor-booking.css?v=20261218">
+<link rel="stylesheet" href="assets/visitor-account.css?v=1">
 </head>
 <body>
 <div class="head">
@@ -88,8 +89,19 @@
     <a class="note" href="my-assessment.html?legacy=1">用原评估号查看旧报告</a>
   </section>
 
+  <section id="visitor-records" class="card visitor-records" hidden>
+    <h2>我的评估记录</h2>
+    <p id="visitor-list-status" class="desc" role="status">正在读取你的记录…</p>
+    <div id="visitor-list"></div>
+    <a class="record-next" href="index.html?start=1">开始新评估 →</a>
+    <div><a href="my-assessment.html?legacy=1">用评估号查看旧报告</a>
+    <button class="btn ghost" onclick="logoutVisitorAccount()">退出登录</button></div>
+  </section>
+
   <!-- 凭号进入 -->
   <div class="card" id="gate">
+    <a class="btn block" id="visitor-record-login" href="index.html?login=1&amp;next=records">来访者登录 / 注册</a>
+    <div class="divider"></div>
     <h2>凭评估号进入</h2>
     <p class="desc">评估号是你完成评估后拿到的一串编号。输入它，就能看到你的评估报告、匹配进度和四评入口。</p>
     <input type="text" id="aid-input" placeholder="输入 8 位评估号（如 K7M2-9X4T）" autocomplete="off">
@@ -115,7 +127,7 @@
       </div>
       <div style="display:flex;gap:8px">
         <button class="btn ghost" style="padding:8px 14px;font-size:14px" onclick="copyAid()">复制</button>
-        <button class="btn ghost" style="padding:8px 14px;font-size:14px" onclick="switchAid()">换个号</button>
+        <button class="btn ghost" style="padding:8px 14px;font-size:14px" id="switch-aid" onclick="switchAid()">换个号</button>
       </div>
     </div>
 
@@ -158,7 +170,7 @@
     <!-- 下次怎么回来 -->
     <div class="card">
       <h2>下次怎么回来</h2>
-      <p class="desc">收藏本页链接，可随时回看这份网页报告。</p>
+      <p class="desc" id="return-instructions">收藏本页链接，可随时回看这份网页报告。</p>
       <button class="btn ghost block" style="margin-top:0" onclick="copyLink()">🔗 复制本页链接（可收藏）</button>
       <div class="divider"></div>
       <div class="wx">
@@ -198,7 +210,46 @@ var STATUS = {
   contacted:{t:'已联系', c:'contacted', d:'咨询师已与你取得联系，可以开始安排咨询。'}
 };
 
+async function showVisitorRecords() {
+  document.getElementById('gate').style.display='none';
+  document.getElementById('visitor-records').hidden=false;
+  const status=document.getElementById('visitor-list-status');
+  const list=document.getElementById('visitor-list');
+  try {
+    const r=await fetch(REST+'/v1/xg/portal/my-assessments',{cache:'no-store'});
+    if (r.status===401 || r.status===403) {
+      clearVisitorAccount();
+      location.replace('index.html?login=1&next=records');
+      return;
+    }
+    if (!r.ok) throw new Error('无法读取评估记录，请刷新重试。');
+    const rows=await r.json();
+    status.textContent=rows.length?'选择一份评估，查看报告、匹配进度和预约。':'还没有评估记录。完成初评后可以在这里查看。';
+    for (const row of rows) {
+      const link=document.createElement('a');
+      link.className='record-link';
+      link.href='my-assessment.html?aid='+encodeURIComponent(row.id);
+      const name=document.createElement('strong');
+      name.textContent='评估 '+(row.short_id||row.id.slice(0,8));
+      const time=document.createElement('span');
+      time.textContent=(row.created_at?new Date(row.created_at).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'}):'')+'  查看 →';
+      link.append(name,time);
+      list.append(link);
+    }
+  } catch (error) {
+    status.textContent='暂时无法读取评估记录，请刷新重试。';
+  }
+}
 function boot(){
+  if(visitorAccount()){
+    document.getElementById('switch-aid').textContent='全部记录';
+    const accountLink=document.getElementById('visitor-record-login');
+    accountLink.href='my-assessment.html?mine=1';
+    accountLink.textContent='返回我的评估记录';
+    if(!param('aid')&&!param('asid')&&param('legacy')!=='1'){showVisitorRecords();return;}
+  }else if(param('mine')==='1'&&!officialVisitorToken()){
+    location.replace('index.html?login=1&next=records');return;
+  }
   if (param('legacy') === '1' && !param('aid') && !param('asid')) { switchAidBox(); return; }
   AID = param('aid') || param('asid') ||
         localStorage.getItem(visitorCacheKey('xiaopingu_my_asid')) ||
@@ -256,6 +307,7 @@ function copyLink(){
   document.body.removeChild(ta);
 }
 function switchAid(){
+  if(visitorAccount()){ location.href='my-assessment.html?mine=1';return; }
   try { localStorage.removeItem(visitorCacheKey('xiaopingu_my_asid')); } catch(e){}
   location.href = 'my-assessment.html';
 }
@@ -287,6 +339,7 @@ function load(){
   }).then(function(rows){
     if (!Array.isArray(rows) || !rows.length) { errBox('没有找到这个评估号对应的记录，请确认后重试。'); switchAidBox(); return; }
     DATA = rows[0];
+    if (DATA.migration_access === 'account') document.getElementById('return-instructions').textContent='用同一账号登录，在「我的评估」中查看报告。收藏链接仍需要登录。';
     if (DATA.short_id) {
       document.getElementById('aid-text').textContent = DATA.short_id;
       document.getElementById('aid-full').textContent = '完整编号：' + AID;

@@ -195,7 +195,7 @@ async function visitorMatchedCounselorId(req, caller) {
   if (!isUuid(capability || '')) return null;
   const row = await findOne('assessments', { view_token: capability });
   if (!row || row.migration_access === 'admin-review') return null;
-  if (row.migration_access === 'wechat' && !(caller.role === 'visitor' && caller.principal?.subject === row.visitor_user_id)) return null;
+  if (['wechat','account'].includes(row.migration_access) && !(caller.role === 'visitor' && caller.principal?.subject === row.visitor_user_id)) return null;
   if (!VISITOR_MATCHED_STATUSES.includes(row.match_request_status)) return null;
   return row.match_request_cid || null;
 }
@@ -352,7 +352,7 @@ async function handleRest(req, res, table, params, caller) {
       } else if (table === 'assessments') {
         const cap=exactCapability(filters);
         if(!cap)return sendJson(res,403,{message:'须使用完整评估凭证，咨询师编号不是来访者凭证'});
-        rows=(await findMany(table,{})).filter(r=>r.view_token===cap && (r.migration_access!=='wechat' ||
+        rows=(await findMany(table,{})).filter(r=>r.view_token===cap && (!['wechat','account'].includes(r.migration_access) ||
           (caller.role==='visitor' && caller.principal?.subject===r.visitor_user_id)));
       } else {
         return sendJson(res, 403, { message: 'Forbidden' });

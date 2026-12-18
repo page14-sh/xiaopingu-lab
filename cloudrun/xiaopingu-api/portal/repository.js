@@ -10,7 +10,7 @@ function equal(a,b){if(typeof a!=='string'||typeof b!=='string')return false;con
 function createPortalRepository(db,source,{identity,assessment,consent,provenance}){
  async function scan(collection,filter={},max=2000,projection){const rows=[];let after;for(;;){const query={...filter,...(after?{_id:db.command.gt(after)}:{})};let q=db.collection(collection).where(query).orderBy('_id','asc').limit(100);if(projection)q=q.field(projection);const r=await q.get();if(r.code||!Array.isArray(r.data))throw new AssessmentError('XG_STORAGE_ERROR','读取暂不可用',503);rows.push(...r.data);if(rows.length>max)throw new AssessmentError('XG_QUERY_LIMIT','结果较多，请缩小查询范围',503);if(r.data.length<100)return rows;after=r.data.at(-1)._id;}}
  async function member(principal){requirePrincipal(principal);if(principal.role==='visitor')await identity.requireVisitor(principal.subject,principal.auth_method);if(principal.role==='counselor'){const c=await source.get('counselors',principal.subject);if(!c||c.is_demo||c.is_active!==true||c.review_status!=='approved')deny('咨询师尚未审核或已停用');}return principal;}
- async function historyReceipt(credential){if(!UUID.test(credential||''))throw new AssessmentError('XG_UNAUTHORIZED','请使用完整历史链接',401);const rows=await scan('assessments',{view_token:credential},2);if(rows.length!==1||!equal(rows[0].view_token,credential)||['admin-review','wechat'].includes(rows[0].migration_access)||rows[0].xg_managed!==true)deny('历史凭证无效或需由平台核对');const owner=await source.get(C.intakes,rows[0].id);if(!owner||rows[0].visitor_user_id!==owner.visitor_id)deny();return {visitor_id:owner.visitor_id,assessment_id:rows[0].id};}
+ async function historyReceipt(credential){if(!UUID.test(credential||''))throw new AssessmentError('XG_UNAUTHORIZED','请使用完整历史链接',401);const rows=await scan('assessments',{view_token:credential},2);if(rows.length!==1||!equal(rows[0].view_token,credential)||['admin-review','wechat','account'].includes(rows[0].migration_access)||rows[0].xg_managed!==true)deny('历史凭证无效或需由平台核对');const owner=await source.get(C.intakes,rows[0].id);if(!owner||rows[0].visitor_user_id!==owner.visitor_id)deny();return {visitor_id:owner.visitor_id,assessment_id:rows[0].id};}
  async function receipt(credential){const hash=credentials.digest(credential),rows=await scan(C.visitors,{credential_hash:hash},2);if(rows.length!==1||!validVisitor(rows[0],'intake-receipt')||!credentials.matches(credential,rows[0].credential_hash))deny('填写凭证无效或已停用');return {visitor_id:rows[0].visitor_id};}
  async function createCounselor(row){return source.transaction(async tx=>{if(await tx.get('counselors',row.id))throw new AssessmentError('XG_ALREADY_EXISTS','记录已存在',409);await tx.put('counselors',row.id,row);return row;});}
  async function patchCounselor(previous, patch) {
@@ -30,17 +30,18 @@ function createPortalRepository(db,source,{identity,assessment,consent,provenanc
  }
  async function createIntake(row,caller={}){
   const wechatOwner = ['wechat-cloud','wechat-official'].includes(caller.principal?.auth_method);
-  const hash = wechatOwner ? null : credentials.digest(row.client_claim_secret);
+  const signedOwner = wechatOwner || caller.principal?.auth_method === 'web-account';
+  const hash = signedOwner ? null : credentials.digest(row.client_claim_secret);
   delete row.client_claim_secret;
   if(!UUID.test(row.id)||row.view_token!==row.id)throw new AssessmentError('XG_BAD_PARAM','初评凭证不合法',400);
   const principal=caller.principal;if(principal){await member(principal);if(principal.role!=='visitor')deny('请以来访者身份完成初评');}
   return source.transaction(async tx=>{
    const existing=await tx.get('assessments',row.id),existingOwner=await tx.get(C.intakes,row.id);
-   if(existing){if(!existingOwner||existingOwner.claim_hash!==hash||(wechatOwner && existingOwner.visitor_id!==principal.subject))throw new AssessmentError('XG_ALREADY_EXISTS','记录已存在',409);return existing;}
+   if(existing){if(!existingOwner||existingOwner.claim_hash!==hash||(signedOwner && existingOwner.visitor_id!==principal.subject))throw new AssessmentError('XG_ALREADY_EXISTS','记录已存在',409);return existing;}
    const id=principal?.subject||vid(row.id),visitor=await tx.get(C.visitors,id);
    if(!principal&&visitor)throw new AssessmentError('XG_IDENTITY_CONFLICT','初评身份需核对',409);
    const record={...row,xg_managed:true,visitor_user_id:id,migration_access:'receipt',historical_only:false,match_id:null,current_request_id:null,previous_match_id:null,match_request_cid:null,match_request_status:null,answers:{crisis_screen:['safe','passive','active','action'].includes(row.crisis_level)?row.crisis_level:'safe'},xg_scope_status:blocked(row)?'out_of_scope':'pending_review'};
-   if(wechatOwner)record.migration_access='wechat';
+   if(signedOwner)record.migration_access=wechatOwner?'wechat':'account';
    if(!principal)await tx.put(C.visitors,id,{visitor_id:id,provider:'intake-receipt',credential_hash:hash,disabled:false,created_at:new Date().toISOString()});
    appointments.clearReference(record);
    await tx.put(C.intakes,row.id,{assessment_id:row.id,visitor_id:id,claim_hash:hash,created_at:new Date().toISOString()});await tx.put('assessments',row.id,record);return record;
@@ -126,7 +127,7 @@ function createPortalRepository(db,source,{identity,assessment,consent,provenanc
  async function capabilityVisitor(assessmentId, capability) {
   if(!UUID.test(assessmentId||'')||!equal(capability||'',assessmentId))deny('评估凭证无效');
   const intake=await source.get('assessments',assessmentId),owner=await source.get(C.intakes,assessmentId);
-  if(!intake||!owner||intake.migration_access==='wechat'||intake.view_token!==capability)deny('评估凭证无效');
+  if(!intake||!owner||['wechat','account'].includes(intake.migration_access)||intake.view_token!==capability)deny('评估凭证无效');
   return {role:'visitor',subject:owner.visitor_id,auth_method:'intake-receipt',aud:'xg-assessment',demo:false,exp:Date.now()+60000};
  }
  return {access,appointments,matchFeedback,capabilityVisitor,db,source,scan,member,receipt,historyReceipt,createCounselor,patchCounselor,createIntake,patchIntake,cases,board,context,identity,assessment,consent,provenance};

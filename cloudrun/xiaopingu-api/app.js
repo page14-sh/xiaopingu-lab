@@ -370,6 +370,9 @@ function createRequestHandler(options) {
 
   const portalHandler=options.portalEnabled&&store.portal?require('./portal/http').createPortalHttp({portal:store.portal,photos:options.photos,signSession,sessionSecret,readJson,sendJson}):null;
   const accessHandler=options.portalEnabled&&store.portal?.access?require('./portal/access-http').createAccessHttp({portal:store.portal,photos:options.photos,signSession,sessionSecret,readJson,sendJson}):null;
+  const visitorAccount = options.portalEnabled && store.portal && require('./portal/visitor-account').createVisitorAccount({
+    source: store.portal.source, signSession, sessionSecret, readJson, sendJson
+  });
   const officialOAuth = options.portalEnabled && store.portal && require('./portal/official-oauth').createOfficialOAuth({
     source: store.portal.source, signSession, sessionSecret, readJson, sendJson, provider: options.officialOAuthProvider
   });
@@ -387,6 +390,7 @@ function createRequestHandler(options) {
       const session = sessionFromRequest(req, sessionSecret);
       if(options.cutoverReady===false&&!['GET','OPTIONS'].includes(req.method)&&!url.pathname.startsWith('/auth/')){sendJson(res,503,{message:'新版正在迁移校验，请稍后再试'});return;}
 
+      if (visitorAccount && await visitorAccount(req, res, url, session)) return;
       if (session?.auth_method === 'counselor-phone' && !url.pathname.startsWith('/auth/')) {
         if (!store.portal?.access) throw Object.assign(new Error('登录服务暂不可用'), { statusCode: 503 });
         await store.portal.access.validatePhone(session);

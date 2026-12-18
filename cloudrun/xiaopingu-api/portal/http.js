@@ -17,6 +17,13 @@ function createPortalHttp({portal,photos,signSession,sessionSecret,readJson,send
     sendJson(res,200,{token,expires_at:exp,read_only:readonly,...owner});return true;
    }
    if(p==='/resolve'&&req.method==='GET'){
+    if(session?.auth_method==='web-account'){
+     const code=String(url.searchParams.get('code')||'').replace(/-/g,'').toUpperCase();
+     if(!/^[A-Z0-9]{8}$/.test(code))deny();
+     const rows=await portal.scan('assessments',{visitor_user_id:session.subject},2000,{_id:true,id:true,short_id:true});
+     const own=rows.find(r=>String(r.short_id||'').replace(/-/g,'').toUpperCase()===code);
+     if(own){sendJson(res,200,{id:own.id,view_token:own.id});return true;}
+    }
     const owner=await portal.historyReceipt(req.headers['x-assessment-token']);const row=await portal.source.get('assessments',owner.assessment_id);
     if(String(row.short_id||'').replace(/-/g,'').toUpperCase()!==String(url.searchParams.get('code')||'').replace(/-/g,'').toUpperCase())deny();
     sendJson(res,200,{id:row.id,view_token:row.view_token});return true;
@@ -30,6 +37,8 @@ function createPortalHttp({portal,photos,signSession,sessionSecret,readJson,send
      if(session.role==='counselor'){const counselor=await portal.source.get('counselors',session.subject);if(!counselor||counselor.is_demo)deny();caller={role:'counselor',counselorId:session.subject,counselor,principal:session};}
      else {await portal.member(session);caller={role:session.role,principal:session};}
     }
+    if(p==='/rest/v1/assessments'&&req.method==='POST'&&caller.role!=='visitor')
+      throw new AssessmentError('XPG_LOGIN_REQUIRED','请先登录来访者账号再提交评估。',401);
     if(['POST','PATCH'].includes(req.method))req.__bodyRaw=JSON.stringify(await readJson(req,p==='/rest/v1/counselors'?2*1024*1024:1024*1024));
     await rest(req,res,p.slice('/rest/v1/'.length),url.searchParams,caller);return true;
    }
@@ -73,8 +82,8 @@ function createPortalHttp({portal,photos,signSession,sessionSecret,readJson,send
     const owner=await portal.source.get(C.intakes,session.assessment_id);if(owner?.visitor_id!==session.subject)deny();
    }else await portal.member(session);
    if(p==='/v1/xg/portal/my-assessments'&&req.method==='GET'){
-    if(session.role!=='visitor'||!['wechat-cloud','wechat-official'].includes(session.auth_method))deny();
-    if(session.auth_method==='wechat-official'){
+    if(session.role!=='visitor'||!['wechat-cloud','wechat-official','web-account'].includes(session.auth_method))deny();
+    if(['wechat-official','web-account'].includes(session.auth_method)){
       const rows=await portal.scan('assessments',{visitor_user_id:session.subject},2000,{id:true,created_at:true,short_id:true,_id:true});
       sendJson(res,200,rows.map(({id,short_id,created_at})=>({id,short_id,created_at})).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))));
       return true;

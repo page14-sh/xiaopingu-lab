@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="assets/counselor-access.css?v=20261107">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7A5C9E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -656,6 +656,7 @@
   .apply-form.show { display: block; }
   .apply-form { display: block; }
 </style>
+<link rel="stylesheet" href="assets/visitor-account.css?v=1">
 </head>
 <body>
 
@@ -664,6 +665,17 @@
 <!-- ===== 展示页 Showcase ===== -->
 <div id="showcase">
 
+  <nav class="visitor-nav" aria-label="来访者账号">
+    <div id="visitor-greeting">来访者</div>
+    <div id="visitor-anonymous">
+      <button type="button" disabled data-visitor="login">登录</button>
+      <button type="button" disabled data-visitor="register" class="visitor-register">注册</button>
+    </div>
+    <div id="visitor-signed" hidden>
+      <a href="my-assessment.html?mine=1">我的评估</a>
+      <button type="button" id="visitor-logout">退出登录</button>
+    </div>
+  </nav>
   <!-- Hero -->
   <div class="sc-hero">
     <div class="sc-logo">
@@ -691,10 +703,12 @@
     <p class="sc-subtitle">专业评估 · 智能匹配 · 循证追踪</p>
     <p style="font-size:13px;color:#9B9489;line-height:1.6;max-width:300px;margin:0 auto 0;">循心数科</p>
     <div class="sc-badge-row">
-      <span class="sc-badge">📊 循证咨询</span>
-      <span class="sc-badge">🔒 匿名评估</span>
-      <span class="sc-badge">🎯 20维智能匹配</span>
+      <span class="sc-badge">循证咨询</span>
+      <span class="sc-badge">隐私保护</span>
+      <span class="sc-badge">20维智能匹配</span>
     </div>
+    <button class="sc-cta-btn sc-cta-primary visitor-start" type="button" disabled onclick="enterAssessment()">开始匹配评估 →</button>
+    <div id="visitor-hint" role="status">正在加载评估入口…</div>
   </div>
 
   <!-- 数据统计 -->
@@ -728,12 +742,13 @@
 
   <!-- CTA -->
   <div class="sc-cta-wrap">
-    <button class="sc-cta-btn sc-cta-primary" onclick="enterAssessment()">开始匹配评估 →</button>
+    <button type="button" class="sc-cta-btn sc-cta-secondary" onclick="openMyAssessment()">查看我的评估</button>
     <a href="wechat.html" class="sc-cta-btn sc-cta-secondary">服务号二维码 · 我的评估</a>
     <button class="sc-cta-btn sc-cta-secondary" onclick="openCounselorLogin()" style="background:#fff;border:1.5px solid #C9BED8;color:#7A5C9E;font-family:inherit;">咨询师登录</button>
     <a href="counselor.html" class="sc-cta-btn sc-cta-secondary">咨询师入驻 →</a>
   </div>
 
+  <div id="visitor-demo"></div>
   <p class="sc-footer-text">本系统为心理自助评估工具，评估结果<strong>不构成专业医学诊断或治疗建议</strong>。<br>如您正在经历严重心理困扰，请拨打<a href="tel:12356" style="color:#7A5C9E;">心理援助热线 12356</a>。</p>
 </div>
 
@@ -991,13 +1006,18 @@
 <script>
 // ===== 展示页 → 评估页切换 =====
 function enterAssessment() {
+  return XpgVisitor.begin(startSignedAssessment);
+}
+function startSignedAssessment() {
   // 首页（介绍页）→ 第二页：危机筛查
   document.getElementById('showcase').classList.add('hidden');
   startGateFlow();
 }
 
 function openMyAssessment() {
-  if (/MicroMessenger/i.test(navigator.userAgent) && localStorage.getItem('xpg_demo_active') !== '1') {
+  if (visitorAccount()) { location.href = 'my-assessment.html?mine=1'; return; }
+  if (location.origin === SUPABASE_CONFIG.officialWebOrigin &&
+      /MicroMessenger/i.test(navigator.userAgent) && localStorage.getItem('xpg_demo_active') !== '1') {
     location.href = 'my-assessment.html';
     return;
   }
@@ -1513,7 +1533,7 @@ async function doCounselorLogin() {
 
 <div class="toast" id="toast"></div>
 <script src="web-auth.js?v=20261027-chain"></script>
-<script src="supabase-config.js?v=20261125-official"></script><script src="assets/demo-accounts.js?v=20261027-cloud"></script><script src="assets/counselor-access.js?v=20261107-direct"></script>
+<script src="supabase-config.js?v=20261125-official"></script><script src="assets/demo-accounts.js?v=20261027-cloud"></script><script src="assets/visitor-account.js?v=1"></script><script src="assets/counselor-access.js?v=20261107-direct"></script>
 <script>
 var scores = { mood:0, anxiety:0, sleep:0, function:0, relation:0 };
 var scaleAnswered = { mood:false, anxiety:false, sleep:false, function:false, relation:false };
@@ -1657,7 +1677,7 @@ document.addEventListener('keydown', function(e) {
       btn.disabled = true;
       btn.textContent = '正在启动...';
       setTimeout(function() {
-        try { startVisitorFlow(); }
+        try { enterAssessment(); }
         catch(err) {
           console.error('[小平菇] 启动失败:', err);
           btn.textContent = '开始评估';
@@ -1692,7 +1712,7 @@ document.addEventListener('keydown', function(e) {
     if (typeof saveAssessment === 'function') {
       saveAssessment(data).then(function(r) {
         if (r) {
-          console.log('[小平菇] 重试保存成功');
+          showViewLink(data.id);
           window._xpg_save_pending = false;
         } else {
           console.warn('[小平菇] 重试保存仍失败');
@@ -2601,7 +2621,7 @@ function generateResult() {
         console.warn('[小平菇] DB保存失败，使用本地ID回退:', viewToken);
         // pending 保持 true，等待页面可见性恢复时重试
       }
-      showViewLink(viewToken);
+      if (result) showViewLink(viewToken);
     });
   } else {
     showViewLink(viewToken);
@@ -2678,6 +2698,7 @@ function renderXgEntry(){
 
 function enterXgProcess(){location.href='portal.html?role=visitor&asid='+encodeURIComponent(getAsid()||'');}
 function enterViewMode(token){
+  document.getElementById('showcase').classList.add('hidden');
   currentViewToken=token;
   document.getElementById('landing').classList.add('hidden');
   document.getElementById('consent-overlay').classList.add('hidden');
@@ -2688,7 +2709,7 @@ function enterViewMode(token){
     document.getElementById('result_action_bar').style.display='none';
     getAssessmentByToken(token).then(function(d){
       if(!d){
-        document.getElementById('result_panel').innerHTML='<div style="text-align:center;padding:60px 20px;color:#888"><div style="font-size:32px;margin-bottom:12px">🔍</div><p>未找到该评估记录</p><p style="font-size:12px;margin-top:8px;color:#aaa">链接可能已失效或不存在</p></div>';
+        document.getElementById('result_panel').innerHTML='<div style="text-align:center;padding:60px 20px;color:#888"><div style="font-size:32px;margin-bottom:12px">🔍</div><p>未找到该评估记录</p><p style="font-size:12px;margin-top:8px;color:#aaa">如用账号填写，请先<a href="index.html?login=1&amp;next=records">登录查看我的评估</a>。旧链接可能已失效。</p></div>';
         return;
       }
       // 回填表单数据
